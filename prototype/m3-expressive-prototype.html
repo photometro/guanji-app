@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>观己 · M3 Expressive 原型</title>
+<style>
+/* ============================================================
+   Material 3 Expressive tokens · 观己功能全覆盖原型
+   种子色：观己品牌蓝 → M3 tonal palette 派生
+   ============================================================ */
+:root{
+  --md-primary:#005AC1; --md-on-primary:#FFFFFF;
+  --md-primary-container:#D8E2FF; --md-on-primary-container:#001A41;
+  --md-secondary:#575E71; --md-secondary-container:#DBE2F9; --md-on-secondary-container:#141B2C;
+  /* Tertiary：M3E 的"视觉惊喜"色，观己用来承载正向反馈与建议 */
+  --md-tertiary:#9A4058; --md-tertiary-container:#FFD9E2; --md-on-tertiary-container:#3E001D;
+  --md-surface:#FAF8FF; --md-surface-dim:#DAD9E0;
+  --md-surface-lowest:#FFFFFF; --md-surface-low:#F4F3FA;
+  --md-surface-c:#EEEDF4; --md-surface-high:#E8E7EF; --md-surface-highest:#E2E2E9;
+  --md-on-surface:#1A1B21; --md-on-surface-variant:#44474F;
+  --md-outline:#74777F; --md-outline-variant:#C4C6D0;
+  --md-error:#BA1A1A; --md-success:#3E6837;
+  --spring-fast:cubic-bezier(0.34,1.56,0.64,1);
+  --spring-spatial:cubic-bezier(0.2,0.9,0.1,1);
+  --shape-xs:4px; --shape-sm:12px; --shape-md:20px; --shape-lg:28px; --shape-xl:32px; --shape-full:999px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:"Roboto","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#3A3B44;color:#fff;min-height:100vh;
+  display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:32px 24px 56px;
+}
+.page-head{width:100%;text-align:center;margin-bottom:8px}
+.page-head h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.page-head p{font-size:13px;color:#B9BBC6;margin-top:6px;line-height:1.7}
+
+/* ===== 手机框 ===== */
+.frame{width:390px;display:flex;flex-direction:column;gap:10px}
+.frame-label{font-size:12px;font-weight:700;color:#C8CAD4;letter-spacing:.06em}
+.frame-label b{color:#fff}
+.phone{
+  width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;
+  background:var(--md-surface);color:var(--md-on-surface);
+  box-shadow:0 24px 64px rgba(0,0,0,.42);
+  display:flex;flex-direction:column;
+}
+.phone.dark{
+  --md-primary:#AEC6FF; --md-on-primary:#002E69;
+  --md-primary-container:#004494; --md-on-primary-container:#D8E2FF;
+  --md-secondary:#BFC6DC; --md-secondary-container:#3F4759; --md-on-secondary-container:#DBE2F9;
+  --md-tertiary:#FFB1C6; --md-tertiary-container:#7B2943; --md-on-tertiary-container:#FFD9E2;
+  --md-surface:#121318; --md-surface-dim:#121318;
+  --md-surface-lowest:#0C0E13; --md-surface-low:#1A1B21;
+  --md-surface-c:#1E1F25; --md-surface-high:#282A2F; --md-surface-highest:#33353A;
+  --md-on-surface:#E3E2E9; --md-on-surface-variant:#C4C6D0;
+  --md-outline:#8E9099; --md-outline-variant:#44474F;
+  --md-error:#FFB4AB; --md-success:#B7F0A8;
+}
+.statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;flex-shrink:0;font-size:13px;font-weight:600}
+.sb-icons{display:flex;gap:5px;align-items:center;opacity:.9}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.pad{padding:0 20px}
+
+/* ===== M3E 排版：Display 冲击力 ===== */
+.display{font-size:57px;line-height:1.05;font-weight:800;letter-spacing:-.03em}
+.headline{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.title-lg{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.title-md{font-size:16px;font-weight:600}
+.body{font-size:14px;line-height:1.5;font-weight:400}
+.label{font-size:12px;font-weight:700;letter-spacing:.04em}
+.label-m{font-size:13px;font-weight:600;letter-spacing:.02em}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--md-on-surface-variant)}
+.muted{color:var(--md-on-surface-variant)}
+.tertiary{color:var(--md-tertiary)}
+
+/* ===== 容器：色阶替代阴影 ===== */
+.card{border-radius:var(--shape-md);background:var(--md-surface-low);padding:18px}
+.card.hero{border-radius:var(--shape-xl);background:var(--md-primary-container);color:var(--md-on-primary-container);padding:22px}
+.card.tertiary{background:var(--md-tertiary-container);color:var(--md-on-tertiary-container);border-radius:var(--shape-lg)}
+.card.flat{background:var(--md-surface-c)}
+.card.high{background:var(--md-surface-high)}
+.card.outline{background:transparent;border:1px solid var(--md-outline-variant)}
+
+/* ===== Bento Grid ===== */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bento .span2{grid-column:span 2}
+
+/* ===== 按钮：Pill + Shape morphing ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:none;cursor:pointer;font-family:inherit;
+  border-radius:var(--shape-full);padding:14px 22px;
+  font-size:14px;font-weight:700;letter-spacing:.02em;
+  background:var(--md-primary);color:var(--md-on-primary);
+  transition:border-radius .28s var(--spring-fast),transform .22s var(--spring-fast),background .25s ease;
+}
+.btn:active{border-radius:var(--shape-sm);transform:scale(.96)}
+.btn.tonal{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.btn.tonal:active{border-radius:var(--shape-sm)}
+.btn.tertiary{background:var(--md-tertiary-container);color:var(--md-on-tertiary-container)}
+.btn.text{background:transparent;color:var(--md-primary);padding:12px 16px}
+.btn.icon{padding:12px;width:48px;height:48px}
+.btn.block{width:100%}
+
+/* Split button */
+.split{display:flex;gap:3px;width:100%}
+.split .btn:first-child{border-radius:var(--shape-full) 0 0 var(--shape-full);flex:1}
+.split .btn:last-child{border-radius:0 var(--shape-full) var(--shape-full) 0;width:56px;padding:14px 0}
+
+/* ===== Segmented（Pill 内滑块） ===== */
+.seg{display:flex;gap:4px;padding:4px;border-radius:var(--shape-full);background:var(--md-surface-high)}
+.seg button{
+  flex:1;border:none;cursor:pointer;font-family:inherit;background:transparent;
+  border-radius:var(--shape-full);padding:11px 0;font-size:13px;font-weight:700;
+  color:var(--md-on-surface-variant);
+  transition:background .26s var(--spring-fast),color .2s ease,border-radius .26s var(--spring-fast);
+}
+.seg button.on{background:var(--md-primary);color:var(--md-on-primary)}
+.seg button.on:active{border-radius:var(--shape-sm)}
+.seg.tonal button.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+
+/* ===== Chips ===== */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:1px solid var(--md-outline-variant);background:transparent;cursor:pointer;
+  font-family:inherit;font-size:13px;font-weight:600;color:var(--md-on-surface-variant);
+  border-radius:var(--shape-full);padding:9px 15px;
+  transition:background .24s var(--spring-fast),color .2s,border-radius .24s var(--spring-fast),transform .2s;
+}
+.chip.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:transparent}
+.chip.on:active{border-radius:var(--shape-sm);transform:scale(.96)}
+.chip.add{border-style:dashed}
+
+/* ===== 分组列表：首尾大圆角=一体 + 独立 ===== */
+.group{background:var(--md-surface-low);border-radius:var(--shape-md);overflow:hidden}
+.group.row-item,.group .row-item{background:var(--md-surface-low)}
+.group .row-item{padding:16px 18px;display:flex;align-items:center;gap:14px;border-radius:var(--shape-md);margin-bottom:2px}
+.group .row-item:first-child{border-radius:var(--shape-md) var(--shape-md) var(--shape-xs) var(--shape-xs)}
+.group .row-item:last-child{border-radius:var(--shape-xs) var(--shape-xs) var(--shape-md) var(--shape-md);margin-bottom:0}
+.group .row-item:only-child{border-radius:var(--shape-md)}
+.row-item .ri-icon{width:40px;height:40px;border-radius:var(--shape-full);display:grid;place-items:center;flex-shrink:0;background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.row-item .ri-body{flex:1;min-width:0}
+.row-item .ri-title{font-size:15px;font-weight:600}
+.row-item .ri-sub{font-size:12px;color:var(--md-on-surface-variant);margin-top:2px}
+.row-item .ri-trail{color:var(--md-outline);flex-shrink:0}
+
+/* ===== Switch（M3 形变） ===== */
+.sw{width:52px;height:32px;border-radius:var(--shape-full);background:var(--md-surface-highest);position:relative;flex-shrink:0;transition:background .28s ease;border:2px solid var(--md-outline)}
+.sw::after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:var(--shape-full);background:var(--md-outline);transition:all .3s var(--spring-fast)}
+.sw.on{background:var(--md-primary);border-color:var(--md-primary)}
+.sw.on::after{left:26px;width:20px;height:20px;top:4px;background:var(--md-on-primary)}
+
+/* ===== 滑块（M3 粗轨道） ===== */
+.slider{width:100%;height:16px;border-radius:var(--shape-full);background:var(--md-surface-highest);position:relative;overflow:hidden}
+.slider::before{content:"";position:absolute;inset:0 30% 0 0;background:var(--md-primary);border-radius:var(--shape-full)}
+.slider .thumb{position:absolute;top:50%;left:70%;transform:translate(-50%,-50%);width:6px;height:34px;border-radius:var(--shape-full);background:var(--md-primary)}
+
+/* ===== 波浪进度条（M3E） ===== */
+.wave{width:100%;height:34px;display:block;overflow:visible}
+.wave-track{fill:none;stroke:var(--md-surface-highest);stroke-width:9;stroke-linecap:round}
+.wave-fill{fill:none;stroke:var(--md-primary);stroke-width:9;stroke-linecap:round}
+
+/* ===== 环图 ===== */
+.ring{width:118px;height:118px;flex-shrink:0}
+
+/* ===== Tab 栏：浮动药丸 ===== */
+.tabbar{
+  position:absolute;left:16px;right:16px;bottom:16px;height:70px;
+  background:var(--md-surface-high);border-radius:var(--shape-full);
+  display:flex;align-items:center;justify-content:space-around;
+  box-shadow:0 8px 24px rgba(0,0,0,.14);
+  backdrop-filter:blur(12px);
+}
+.tabbar .tab{display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:transparent;cursor:pointer;font-family:inherit;color:var(--md-on-surface-variant);font-size:11px;font-weight:700;padding:8px 18px;border-radius:var(--shape-full);transition:all .3s var(--spring-fast)}
+.tabbar .tab.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container);padding:8px 22px}
+.tabbar .tab.on:active{border-radius:var(--shape-sm)}
+
+/* ===== Sheet ===== */
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;top:120px;
+  background:var(--md-surface-lowest);
+  border-radius:var(--shape-xl) var(--shape-xl) 0 0;
+  display:flex;flex-direction:column;
+  box-shadow:0 -12px 40px rgba(0,0,0,.28);
+}
+.sheet-handle{width:36px;height:5px;border-radius:var(--shape-full);background:var(--md-outline-variant);margin:12px auto 4px}
+.sheet-body{flex:1;overflow-y:auto;padding:8px 20px 16px;scrollbar-width:none}
+.sheet-body::-webkit-scrollbar{display:none}
+.sheet-foot{padding:12px 20px 26px;background:var(--md-surface-lowest);border-top:1px solid var(--md-surface-c)}
+.scrim{position:absolute;inset:0;background:rgba(20,20,28,.42)}
+
+/* ===== 计时全屏 ===== */
+.timer-bg{position:absolute;inset:0;background:linear-gradient(160deg,#0A2E66 0%,#123C82 45%,#1B2A5E 100%)}
+.timer-num{font-size:96px;font-weight:800;letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums}
+
+/* ===== 日历 ===== */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{text-align:center;font-size:11px;font-weight:700;color:var(--md-on-surface-variant);padding:4px 0}
+.cal .day{aspect-ratio:1;border-radius:var(--shape-full);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:600;position:relative;color:var(--md-on-surface)}
+.cal .day.dim{color:var(--md-outline-variant)}
+.cal .day.dot::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--md-primary)}
+.cal .day.today{background:var(--md-primary);color:var(--md-on-primary)}
+.cal .day.today::after{background:var(--md-on-primary)}
+.cal .day.max{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+
+/* 小工具 */
+.sp{height:12px}.sp-lg{height:20px}.sp-xl{height:28px}
+.flex{display:flex;align-items:center}.between{justify-content:space-between}.gap8{gap:8px}.gap12{gap:12px}
+.num-tab{font-variant-numeric:tabular-nums}
+.badge{font-size:11px;font-weight:800;border-radius:var(--shape-full);padding:4px 10px;background:var(--md-tertiary-container);color:var(--md-on-tertiary-container)}
+.badge.ok{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.hr{height:1px;background:var(--md-outline-variant);opacity:.5;margin:2px 0}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>观己 · Material 3 Expressive 重构原型</h1>
+  <p>同一套功能与内容，换用 M3 Expressive 的设计语言：Display 级字号冲击、Bento Grid、色阶替代阴影、形状混合与弹簧形变、浮动药丸导航。<br>仅原型探索，不影响正式 App。</p>
+</div>
+
+<!-- ══════════ 1. 首页（Bento Grid） ══════════ -->
+<div class="frame">
+  <div class="frame-label"><b>01 首页</b> · Bento Grid + Display 数字 + 波浪进度</div>
+  <div class="phone">
+    <div class="statusbar"><span>23:48</span><span class="sb-icons">▮▮▮ ⌁ ▰</span></div>
+    <div class="scroll pad" style="padding-bottom:110px">
+      <div class="sp-lg"></div>
+      <p class="eyebrow">周二 · 12月11日</p>
+      <h1 class="headline" style="margin-top:6px">夜深了，<br>照顾好自己。</h1>
+
+      <div class="sp-xl"></div>
+      <!-- 主视觉：今日次数 -->
+      <div class="flex between" style="align-items:flex-end">
+        <div>
+          <p class="label muted">今天</p>
+          <div class="display num-tab" style="margin-top:2px">2<span style="font-size:22px;font-weight:700;margin-left:6px">次</span></div>
+        </div>
+        <button class="btn icon" aria-label="记录">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="body muted" style="margin-top:4px">一切如常，无需评判</p>
+
+      <div class="sp-xl"></div>
+      <!-- Bento -->
+      <div class="bento">
+        <div class="card span2 hero">
+          <div class="flex between">
+            <div>
+              <p class="label" style="opacity:.8">本周</p>
+              <div class="title-lg num-tab" style="font-size:34px;font-weight:800;letter-spacing:-.03em;margin-top:2px">7 次</div>
+            </div>
+            <span class="badge" style="background:rgba(255,255,255,.28);color:var(--md-on-primary-container)">↓ 22%</span>
+          </div>
+          <div class="sp"></div>
+          <svg class="wave" viewBox="0 0 320 34" preserveAspectRatio="none">
+            <path class="wave-track" d="M6 17 Q 22 4, 38 17 T 70 17 T 102 17 T 134 17 T 166 17 T 198 17 T 230 17 T 262 17 T 294 17 T 314 17"/>
+            <path class="wave-fill" d="M6 17 Q 22 4, 38 17 T 70 17 T 102 17 T 134 17 T 166 17 T 198 17 T 230 17" style="opacity:.95"/>
+          </svg>
+          <p class="label" style="margin-top:6px;opacity:.75">本周 7 / 10 次 · 近 7 天节奏平稳</p>
+        </div>
+
+        <div class="card tertiary">
+          <p class="label" style="opacity:.8">连续</p>
+          <div class="title-lg num-tab" style="font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:2px">12 天</div>
+          <p class="label" style="margin-top:6px;opacity:.75">创下新纪录</p>
+        </div>
+
+        <div class="card flat">
+          <p class="label muted">较上周</p>
+          <div class="title-lg num-tab" style="font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:2px;color:var(--md-success)">-22%</div>
+          <p class="label muted" style="margin-top:6px">按同时长比较</p>
+        </div>
+
+        <!-- 次数趋势 -->
+        <div class="card span2">
+          <div class="flex between">
+            <p class="title-md">次数趋势</p>
+            <div class="seg tonal" style="width:150px;padding:3px">
+              <button class="on" style="padding:8px 0;font-size:12px">曲线</button>
+              <button style="padding:8px 0;font-size:12px">热力图</button>
+            </div>
+          </div>
+          <div class="sp"></div>
+          <svg viewBox="0 0 320 96" style="width:100%;display:block">
+            <path d="M4 76 L44 62 L84 70 L124 44 L164 52 L204 30 L244 40 L284 22 L316 28" fill="none" stroke="var(--md-primary)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 76 L44 62 L84 70 L124 44 L164 52 L204 30 L244 40 L284 22 L316 28 L316 92 L4 92Z" fill="var(--md-primary)" opacity=".12"/>
+            <circle cx="316" cy="28" r="5" fill="var(--md-primary)"/>
+          </svg>
+          <div class="flex between" style="margin-top:8px">
+            <p class="label muted">本月 <b style="color:var(--md-on-surface)">14</b> 次 · ↓3%</p>
+            <div class="seg tonal" style="width:120px;padding:3px">
+              <button class="on" style="padding:7px 0;font-size:11px">14 天</button>
+              <button style="padding:7px 0;font-size:11px">30 天</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 时段分布 -->
+        <div class="card span2 flat">
+          <p class="title-md">时段分布</p>
+          <div class="flex gap12" style="margin-top:14px">
+            <svg class="ring" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="var(--md-surface-highest)" stroke-width="14"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#4C662B" stroke-width="14" stroke-dasharray="98.6 190.4" stroke-dashoffset="0" transform="rotate(-90 60 60)" stroke-linecap="butt"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#386A20" stroke-width="14" stroke-dasharray="62.4 226.6" stroke-dashoffset="-98.6" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#9A4058" stroke-width="14" stroke-dasharray="55.6 233.4" stroke-dashoffset="-161" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#005AC1" stroke-width="14" stroke-dasharray="38.2 250.8" stroke-dashoffset="-216.6" transform="rotate(-90 60 60)"/>
+              <text x="60" y="56" text-anchor="middle" font-size="17" font-weight="800" fill="var(--md-on-surface)">38%</text>
+              <text x="60" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="var(--md-on-surface-variant)">深夜</text>
+            </svg>
+            <div style="flex:1;display:flex;flex-direction:column;gap:9px">
+              <div class="flex between"><span class="label-m">深夜 00–06</span><span class="label num-tab" style="color:var(--md-on-surface-variant)">38%</span></div>
+              <div class="flex between"><span class="label-m">傍晚 18–24</span><span class="label num-tab" style="color:var(--md-on-surface-variant)">24%</span></div>
+              <div class="flex between"><span class="label-m">下午 12–18</span><span class="label num-tab" style="color:var(--md-on-surface-variant)">21%</span></div>
+              <div class="flex between"><span class="label-m">清晨 06–12</span><span class="label num-tab" style="color:var(--md-on-surface-variant)">17%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 最近记录（分组列表） -->
+        <div class="span2">
+          <div class="flex between" style="margin-bottom:10px">
+            <p class="title-md">最近记录</p>
+            <button class="btn text" style="padding:6px 10px;font-size:12px">全部</button>
+          </div>
+          <div class="group">
+            <div class="row-item">
+              <span class="ri-icon" style="background:var(--md-tertiary-container);color:var(--md-on-tertiary-container)">23:40</span>
+              <div class="ri-body"><p class="ri-title">12 分钟 · 一个人</p><p class="ri-sub">压力 · 睡前时段</p></div>
+              <span class="badge">看片</span>
+            </div>
+            <div class="row-item">
+              <span class="ri-icon">21:05</span>
+              <div class="ri-body"><p class="ri-title">8 分钟 · 无聊</p><p class="ri-sub">深夜独处</p></div>
+            </div>
+            <div class="row-item">
+              <span class="ri-icon">昨天</span>
+              <div class="ri-body"><p class="ri-title">15 分钟 · 焦虑</p><p class="ri-sub">有备注</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sp-xl"></div>
+    </div>
+    <!-- 浮动 Tab -->
+    <nav class="tabbar">
+      <button class="tab on">
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 11l8-6.5L20 11v8a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19v-8z" fill="currentColor"/></svg>
+        首页
+      </button>
+      <button class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 19V11M9.5 19V5.5M15 19V9M20.5 19H3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        洞察
+      </button>
+      <button class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3.6" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        我的
+      </button>
+    </nav>
+  </div>
+</div>
+
+<!-- ══════════ 2. 洞察 ══════════ -->
+<div class="frame">
+  <div class="frame-label"><b>02 洞察</b> · 六卡 + AI 单态 + 形状混合</div>
+  <div class="phone">
+    <div class="statusbar"><span>23:48</span><span class="sb-icons">▮▮▮ ⌁ ▰</span></div>
+    <div class="scroll pad" style="padding-bottom:110px">
+      <div class="sp-lg"></div>
+      <p class="eyebrow">个人洞察</p>
+      <h1 class="headline" style="margin-top:6px">按主题看看<br>近 7 天的节奏</h1>
+      <div class="flex gap8" style="margin-top:10px">
+        <span class="badge ok">数据基本完整</span>
+        <span class="badge" style="background:var(--md-surface-c);color:var(--md-on-surface-variant)">AI 已启用</span>
+      </div>
+
+      <div class="sp-lg"></div>
+      <div class="bento">
+        <!-- 总览：主卡 -->
+        <div class="card span2 hero">
+          <div class="flex between">
+            <p class="label" style="opacity:.8">近 7 天总览</p>
+            <span class="badge" style="background:rgba(255,255,255,.28);color:var(--md-on-primary-container)">AI 观察</span>
+          </div>
+          <p class="title-lg" style="margin-top:8px;font-size:19px;line-height:1.5">你的节奏比上一周更晚，深夜时段占比从 31% 升到 38%，但总次数在下降。</p>
+          <div class="sp"></div>
+          <div class="flex between">
+            <div><p class="label" style="opacity:.75">次数</p><p class="title-md num-tab">7</p></div>
+            <div><p class="label" style="opacity:.75">时长中位</p><p class="title-md num-tab">11 分</p></div>
+            <div><p class="label" style="opacity:.75">夜间占比</p><p class="title-md num-tab">38%</p></div>
+          </div>
+        </div>
+
+        <!-- 时段 -->
+        <div class="card">
+          <p class="title-md">时段</p>
+          <div class="sp"></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="flex between"><span class="label-m">深夜</span><span class="label num-tab tertology">38%</span></div>
+            <div class="slider" style="height:10px"><div class="thumb" style="height:18px"></div></div>
+            <div class="flex between"><span class="label-m">傍晚</span><span class="label num-tab">24%</span></div>
+            <div class="slider" style="height:10px;background:var(--md-surface-highest)"><div class="thumb" style="height:18px;left:38%"></div></div>
+          </div>
+        </div>
+
+        <!-- 状况 -->
+        <div class="card flat">
+          <p class="title-md">发生前状况</p>
+          <div class="sp"></div>
+          <div class="chips">
+            <span class="chip on">压力</span>
+            <span class="chip on">一个人</span>
+            <span class="chip">无聊</span>
+          </div>
+          <p class="label muted" style="margin-top:10px">压力出现率 43%</p>
+        </div>
+
+        <!-- 变化（Tertiary：视觉惊喜） -->
+        <div class="card span2 tertiary">
+          <div class="flex between">
+            <p class="title-md">近 7 天 / 前 7 天</p>
+            <span class="badge" style="background:rgba(255,255,255,.3);color:var(--md-on-tertiary-container)">变化</span>
+          </div>
+          <div class="flex between" style="margin-top:12px;align-items:flex-end">
+            <div>
+              <p class="display" style="font-size:40px;line-height:1">-22%</p>
+              <p class="label" style="margin-top:4px;opacity:.8">总次数</p>
+            </div>
+            <div style="text-align:right">
+              <p class="title-md num-tab">5 → 7 次</p>
+              <p class="label" style="opacity:.8">夜间比例 ↑7pt</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 共同出现 -->
+        <div class="card">
+          <p class="title-md">共同出现</p>
+          <div class="sp"></div>
+          <div class="flex gap8" style="flex-wrap:wrap">
+            <span class="chip on" style="font-size:12px">压力 · 深夜</span>
+            <span class="chip on" style="font-size:12px">一个人 · 无聊</span>
+          </div>
+          <p class="label muted" style="margin-top:10px">样本 6 条 · 不表示因果</p>
+        </div>
+
+        <!-- 建议 -->
+        <div class="card flat">
+          <p class="title-md">可以试试</p>
+          <div class="sp"></div>
+          <p class="body">如果你在深夜更容易出现，试试把手机放到床边以外的地方。</p>
+          <div class="sp"></div>
+          <button class="btn tertiary block" style="padding:11px">记录一个小尝试</button>
+        </div>
+      </div>
+
+      <div class="sp-lg"></div>
+      <button class="btn tonal block">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        重新生成分析
+      </button>
+      <p class="label muted" style="margin-top:12px;line-height:1.7">AI 仅使用近 7 天脱敏聚合统计，不上传单条记录、备注或附件；不构成医疗或心理诊断。</p>
+      <div class="sp-xl"></div>
+    </div>
+    <nav class="tabbar">
+      <button class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 11l8-6.5L20 11v8a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19v-8z" stroke="currentColor" stroke-width="1.9"/></svg>
+        首页
+      </button>
+      <button class="tab on">
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 19V11M9.5 19V5.5M15 19V9M20.5 19H3" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+        洞察
+      </button>
+      <button class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3.6" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        我的
+      </button>
+    </nav>
+  </div>
+</div>
+
+<!-- ══════════ 3. 我的（全部设置） ══════════ -->
+<div class="frame">
+  <div class="frame-label"><b>03 我的</b> · 分组列表 + 全部设置项</div>
+  <div class="phone">
+    <div class="statusbar"><span>23:48</span><span class="sb-icons">▮▮▮ ⌁ ▰</span></div>
+    <div class="scroll pad" style="padding-bottom:110px">
+      <div class="sp-lg"></div>
+      <p class="eyebrow">设置</p>
+      <h1 class="headline" style="margin-top:6px">我的</h1>
+
+      <div class="sp-lg"></div>
+      <p class="label muted" style="margin:0 0 8px 4px">外观</p>
+      <div class="card flat">
+        <div class="seg">
+          <button class="on">跟随系统</button>
+          <button>浅色</button>
+          <button>深色</button>
+        </div>
+        <div class="sp-lg"></div>
+        <div class="flex between">
+          <span class="title-md">玻璃效果</span>
+          <span class="sw on"></span>
+        </div>
+        <div class="sp-lg"></div>
+        <div class="flex between"><span class="label-m muted">磨砂强度</span><span class="label-m num-tab">3 px</span></div>
+        <div class="sp"></div>
+        <div class="slider"><div class="thumb"></div></div>
+      </div>
+
+      <div class="sp-lg"></div>
+      <p class="label muted" style="margin:0 0 8px 4px">记录设置</p>
+      <div class="group">
+        <div class="row-item">
+          <span class="ri-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <div class="ri-body"><p class="ri-title">记录方式</p><p class="ri-sub">计时记录</p></div>
+          <div class="seg tonal" style="width:150px;padding:3px">
+            <button class="on" style="padding:8px 0;font-size:12px">计时</button>
+            <button style="padding:8px 0;font-size:12px">快速</button>
+          </div>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z" stroke="currentColor" stroke-width="1.8"/><path d="M10 19a2 2 0 004 0" stroke="currentColor" stroke-width="1.8"/></svg></span>
+          <div class="ri-body"><p class="ri-title">计时通知</p><p class="ri-sub">计时中显示实况通知</p></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <div class="ri-body"><p class="ri-title">每日提醒</p><p class="ri-sub">21:00</p></div>
+          <span class="sw on"></span>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.5 5.6 6 .7-4.5 4.1 1.2 5.9L12 16.4 6.8 19.3l1.2-5.9L3.5 9.3l6-.7L12 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+          <div class="ri-body"><p class="ri-title">测试实况通知</p><p class="ri-sub">检查手机是否支持</p></div>
+          <span class="ri-trail">›</span>
+        </div>
+      </div>
+
+      <div class="sp-lg"></div>
+      <p class="label muted" style="margin:0 0 8px 4px">反馈设置</p>
+      <div class="group">
+        <div class="row-item">
+          <span class="ri-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.3-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.7-7 9-7 9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <div class="ri-body"><p class="ri-title">里程碑肯定</p><p class="ri-sub">连续 7 / 30 天时出现一句肯定</p></div>
+          <span class="sw on"></span>
+        </div>
+      </div>
+
+      <div class="sp-lg"></div>
+      <p class="label muted" style="margin:0 0 8px 4px">AI 设置</p>
+      <div class="card flat">
+        <div class="flex between">
+          <div><p class="title-md">AI 增强洞察</p><p class="label muted" style="margin-top:4px">DeepSeek · deepseek-v4-flash</p></div>
+          <span class="badge ok">已配置</span>
+        </div>
+        <div class="sp-lg"></div>
+        <div class="split">
+          <button class="btn tonal">编辑配置</button>
+          <button class="btn tonal" aria-label="更多">⋯</button>
+        </div>
+        <p class="label muted" style="margin-top:12px;line-height:1.7">密钥只保存在本机安全存储；AI 仅接收聚合统计。</p>
+      </div>
+
+      <div class="sp-lg"></div>
+      <p class="label muted" style="margin:0 0 8px 4px">数据与隐私</p>
+      <div class="card flat">
+        <div class="flex between">
+          <div><p class="title-md">数据保护</p><p class="label muted" style="margin-top:4px">数据从写入即是密文</p></div>
+          <span class="badge ok" style="background:var(--md-success);color:#fff">已加密</span>
+        </div>
+        <div class="sp"></div>
+        <div class="seg" style="margin-top:6px">
+          <button>未加密</button>
+          <button class="on">已加密</button>
+        </div>
+      </div>
+      <div class="sp"></div>
+      <div class="group">
+        <div class="row-item">
+          <span class="ri-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="ri-body"><p class="ri-title">导出数据</p><p class="ri-sub">加密备份文件</p></div>
+          <span class="ri-trail">›</span>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 21V9m0 0l-4 4m4-4l4 4M4 7V5a2 2 0 012-2h12a2 2 0 012 2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="ri-body"><p class="ri-title">恢复数据</p><p class="ri-sub">从本机文件或服务器恢复</p></div>
+          <span class="ri-trail">›</span>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <div class="ri-body"><p class="ri-title">备份文件</p><p class="ri-sub">本机 / 服务器</p></div>
+          <span class="ri-trail">›</span>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M7 18a4 4 0 01-.7-7.9A5.5 5.5 0 0117 9.5a3.5 3.5 0 01.5 7H7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <div class="ri-body"><p class="ri-title">服务器备份</p><p class="ri-sub">已配置 · 上次备份 12月10日</p></div>
+          <span class="ri-trail">›</span>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3.5v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg></span>
+          <div class="ri-body"><p class="ri-title">离开 App 时自动备份</p><p class="ri-sub">已开启 · 仅服务器</p></div>
+          <span class="sw"></span>
+        </div>
+      </div>
+
+      <div class="sp-lg"></div>
+      <p class="label muted" style="margin:0 0 8px 4px">危险操作</p>
+      <div class="group">
+        <div class="row-item"><div class="ri-body"><p class="ri-title" style="color:var(--md-error)">清除全部数据</p></div><span class="ri-trail">›</span></div>
+        <div class="row-item"><div class="ri-body"><p class="ri-title">恢复演示数据</p></div><span class="ri-trail">›</span></div>
+      </div>
+
+      <div class="sp-xl"></div>
+      <div style="text-align:center">
+        <p class="title-md" style="letter-spacing:.08em">观己</p>
+        <p class="label muted" style="margin-top:4px">v4.2 · 数据默认仅存本地</p>
+      </div>
+      <div class="sp-xl"></div>
+    </div>
+    <nav class="tabbar">
+      <button class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 11l8-6.5L20 11v8a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19v-8z" stroke="currentColor" stroke-width="1.9"/></svg>
+        首页
+      </button>
+      <button class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 19V11M9.5 19V5.5M15 19V9M20.5 19H3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        洞察
+      </button>
+      <button class="tab on">
+        <svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6" fill="currentColor"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" fill="currentColor"/></svg>
+        我的
+      </button>
+    </nav>
+  </div>
+</div>
+
+<!-- ══════════ 4. 记录 Sheet ══════════ -->
+<div class="frame">
+  <div class="frame-label"><b>04 记录面板</b> · Sheet + 分段 + 状况多选 + Split 按钮</div>
+  <div class="phone">
+    <div class="statusbar"><span>23:48</span><span class="sb-icons">▮▮▮ ⌁ ▰</span></div>
+    <div class="scroll pad" style="filter:blur(2px);opacity:.5">
+      <div class="sp-lg"></div>
+      <p class="eyebrow">周二 · 12月11日</p>
+      <h1 class="headline" style="margin-top:6px">夜深了，<br>照顾好自己。</h1>
+      <div class="sp-xl"></div>
+      <div class="display num-tab">2<span style="font-size:22px;font-weight:700">次</span></div>
+    </div>
+    <div class="scrim"></div>
+    <div class="sheet" style="top:150px">
+      <div class="sheet-handle"></div>
+      <div class="sheet-body">
+        <p class="title-lg" style="margin:6px 0 14px">记录</p>
+        <div class="seg">
+          <button class="on">就现在</button>
+          <button>补记</button>
+        </div>
+        <div class="sp-lg"></div>
+        <!-- 时长 -->
+        <div class="card flat" style="padding:16px">
+          <div class="flex between"><span class="label-m muted">时长</span><span class="title-md num-tab">12 分钟</span></div>
+          <div class="sp"></div>
+          <div class="slider"><div class="thumb" style="left:40%"></div></div>
+          <div class="flex between" style="margin-top:6px">
+            <span class="label muted">0</span><span class="label muted">30</span><span class="label muted">60</span>
+          </div>
+        </div>
+        <div class="sp-lg"></div>
+        <p class="label muted" style="margin-bottom:8px">发生前状况 <span style="text-transform:none;letter-spacing:0">· 可多选</span></p>
+        <div class="chips">
+          <span class="chip on">压力</span>
+          <span class="chip on">一个人</span>
+          <span class="chip">无聊</span>
+          <span class="chip">焦虑</span>
+          <span class="chip">睡前时段</span>
+          <span class="chip">成人内容影响</span>
+          <span class="chip">缺少陪伴</span>
+          <span class="chip add">+ 添加</span>
+        </div>
+        <div class="sp-lg"></div>
+        <p class="label muted" style="margin-bottom:8px">备注</p>
+        <div class="card high" style="padding:14px;min-height:76px">
+          <p class="body muted">写点什么…（可选）</p>
+        </div>
+        <div class="sp-lg"></div>
+      </div>
+      <div class="sheet-foot">
+        <div class="split">
+          <button class="btn">存为记录</button>
+          <button class="btn" aria-label="更多选项">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 5. 全屏计时 ══════════ -->
+<div class="frame">
+  <div class="frame-label"><b>05 全屏计时</b> · 计时中界面</div>
+  <div class="phone">
+    <div class="timer-bg"></div>
+    <div class="statusbar" style="color:#fff;position:relative"><span>23:48</span><span class="sb-icons">▮▮▮ ⌁ ▰</span></div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:0 24px">
+      <span class="badge" style="background:rgba(255,255,255,.18);color:#fff;display:inline-flex;align-items:center;gap:7px">
+        <span style="width:8px;height:8px;border-radius:50%;background:#7CFFB2;display:inline-block"></span>进行中
+      </span>
+      <div class="timer-num" style="margin-top:26px">00:12:34</div>
+      <p class="body" style="color:rgba(255,255,255,.62);margin-top:14px">开始于 23:35</p>
+      <div class="sp-xl"></div>
+      <div class="sp-xl"></div>
+      <button class="btn" style="width:150px;height:150px;border-radius:50%;background:#fff;color:#0A2E66;font-size:17px;font-weight:800;flex-direction:column;gap:4px">
+        <svg width="28" height="28" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>
+        结束记录
+      </button>
+      <div class="sp-xl"></div>
+      <button class="btn text" style="color:rgba(255,255,255,.72);font-size:14px">取消计时</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 6. 计时汇总 ══════════ -->
+<div class="frame">
+  <div class="frame-label"><b>06 计时汇总</b> · 结束后 → 保存</div>
+  <div class="phone">
+    <div class="statusbar"><span>23:48</span><span class="sb-icons">▮▮▮ ⌁ ▰</span></div>
+    <div class="scroll pad" style="padding-bottom:8px">
+      <div class="sp-lg"></div>
+      <p class="eyebrow">本次记录</p>
+      <div class="display num-tab" style="margin-top:6px;font-size:64px">12<span style="font-size:20px;font-weight:700;margin-left:6px">分钟</span></div>
+      <p class="body muted" style="margin-top:4px">23:35 → 23:47</p>
+
+      <div class="sp-xl"></div>
+      <div class="card hero">
+        <p class="label" style="opacity:.8">这次感觉如何？</p>
+        <div class="chips" style="margin-top:12px">
+          <span class="chip" style="border-color:rgba(0,26,65,.25);color:var(--md-on-primary-container)">放松</span>
+          <span class="chip" style="border-color:rgba(0,26,65,.25);color:var(--md-on-primary-container)">平静</span>
+          <span class="chip on" style="background:rgba(255,255,255,.5);color:var(--md-on-primary-container)">一般</span>
+          <span class="chip" style="border-color:rgba(0,26,65,.25);color:var(--md-on-primary-container)">有点愧疚</span>
+        </div>
+      </div>
+
+      <div class="sp-lg"></div>
+      <p class="label muted" style="margin-bottom:8px">发生前状况</p>
+      <div class="chips">
+        <span class="chip on">压力</span>
+        <span class="chip on">一个人</span>
+        <span class="chip">睡前时段</span>
+        <span class="chip add">+ 添加</span>
+      </div>
+
+      <div class="sp-lg"></div>
+      <div class="group">
+        <div class="row-item">
+          <span class="ri-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <div class="ri-body"><p class="ri-title">备注</p><p class="ri-sub">未填写</p></div>
+          <span class="ri-trail">›</span>
+        </div>
+      </div>
+      <div class="sp-xl"></div>
+    </div>
+    <div class="sheet-foot" style="border-top:none">
+      <div class="split">
+        <button class="btn">存为记录</button>
+        <button class="btn tonal" style="width:auto;padding:14px 16px;font-size:13px">继续计时</button>
+      </div>
+      <button class="btn text block" style="margin-top:8px;color:var(--md-error)">放弃这次记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 7. 日历 ══════════ -->
+<div class="frame">
+  <div class="frame-label"><b>07 日历</b> · 月历 + 当日明细</div>
+  <div class="phone">
+    <div class="statusbar"><span>23:48</span><span class="sb-icons">▮▮▮ ⌁ ▰</span></div>
+    <div class="scroll pad" style="padding-bottom:8px">
+      <div class="sp-lg"></div>
+      <div class="flex between">
+        <h1 class="headline">12月</h1>
+        <div class="flex gap8">
+          <button class="btn icon tonal" style="width:42px;height:42px;padding:0">‹</button>
+          <button class="btn icon tonal" style="width:42px;height:42px;padding:0">›</button>
+        </div>
+      </div>
+
+      <div class="sp-lg"></div>
+      <div class="cal">
+        <div class="dow">一</div><div class="dow">二</div><div class="dow">三</div><div class="dow">四</div><div class="dow">五</div><div class="dow">六</div><div class="dow">日</div>
+        <div class="day dim">24</div><div class="day dim">25</div><div class="day dim">26</div><div class="day dim">27</div><div class="day dim">28</div><div class="day dim">29</div><div class="day dim">30</div>
+        <div class="day">1</div><div class="day dot">2</div><div class="day">3</div><div class="day max">4</div><div class="day dot">5</div><div class="day">6</div><div class="day">7</div>
+        <div class="day dot">8</div><div class="day">9</div><div class="day dot">10</div><div class="day today">11</div><div class="day">12</div><div class="day dim">13</div><div class="day dim">14</div>
+        <div class="day dim">15</div><div class="day dim">16</div><div class="day dim">17</div><div class="day dim">18</div><div class="day dim">19</div><div class="day dim">20</div><div class="day dim">21</div>
+      </div>
+
+      <div class="sp-xl"></div>
+      <div class="flex between" style="margin-bottom:10px">
+        <p class="title-md">12月11日 · 周二</p>
+        <span class="badge ok">2 条</span>
+      </div>
+      <div class="group">
+        <div class="row-item">
+          <span class="ri-icon" style="background:var(--md-tertiary-container);color:var(--md-on-tertiary-container)">23:40</span>
+          <div class="ri-body"><p class="ri-title">12 分钟 · 一个人</p><p class="ri-sub">压力 · 睡前时段</p></div>
+          <span class="badge">看片</span>
+        </div>
+        <div class="row-item">
+          <span class="ri-icon">21:05</span>
+          <div class="ri-body"><p class="ri-title">8 分钟 · 无聊</p><p class="ri-sub">深夜独处</p></div>
+        </div>
+      </div>
+      <div class="sp-lg"></div>
+      <button class="btn tonal block">补记这一天</button>
+      <div class="sp-xl"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 8. 深色首页 ══════════ -->
+<div class="frame">
+  <div class="frame-label"><b>08 深色首页</b> · 同一套色阶在深色下的表现</div>
+  <div class="phone dark">
+    <div class="statusbar"><span>23:48</span><span class="sb-icons">▮▮▮ ⌁ ▰</span></div>
+    <div class="scroll pad" style="padding-bottom:110px">
+      <div class="sp-lg"></div>
+      <p class="eyebrow">周二 · 12月11日</p>
+      <h1 class="headline" style="margin-top:6px">夜深了，<br>照顾好自己。</h1>
+      <div class="sp-xl"></div>
+      <div class="flex between" style="align-items:flex-end">
+        <div>
+          <p class="label muted">今天</p>
+          <div class="display num-tab" style="margin-top:2px">2<span style="font-size:22px;font-weight:700;margin-left:6px">次</span></div>
+        </div>
+        <button class="btn icon" aria-label="记录">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="body muted" style="margin-top:4px">一切如常，无需评判</p>
+      <div class="sp-xl"></div>
+      <div class="bento">
+        <div class="card span2 hero">
+          <div class="flex between">
+            <div><p class="label" style="opacity:.8">本周</p><div class="title-lg num-tab" style="font-size:34px;font-weight:800;letter-spacing:-.03em;margin-top:2px">7 次</div></div>
+            <span class="badge" style="background:rgba(255,255,255,.18);color:var(--md-on-primary-container)">↓ 22%</span>
+          </div>
+          <div class="sp"></div>
+          <svg class="wave" viewBox="0 0 320 34" preserveAspectRatio="none">
+            <path class="wave-track" d="M6 17 Q 22 4, 38 17 T 70 17 T 102 17 T 134 17 T 166 17 T 198 17 T 230 17 T 262 17 T 294 17 T 314 17" style="stroke:rgba(255,255,255,.18)"/>
+            <path class="wave-fill" d="M6 17 Q 22 4, 38 17 T 70 17 T 102 17 T 134 17 T 166 17 T 198 17 T 230 17" style="stroke:var(--md-on-primary-container)"/>
+          </svg>
+          <p class="label" style="margin-top:6px;opacity:.75">本周 7 / 10 次 · 近 7 天节奏平稳</p>
+        </div>
+        <div class="card tertiary">
+          <p class="label" style="opacity:.8">连续</p>
+          <div class="title-lg num-tab" style="font-size:30px;font-weight:800;margin-top:2px">12 天</div>
+          <p class="label" style="margin-top:6px;opacity:.75">创下新纪录</p>
+        </div>
+        <div class="card flat">
+          <p class="label muted">较上周</p>
+          <div class="title-lg num-tab" style="font-size:30px;font-weight:800;margin-top:2px;color:var(--md-success)">-22%</div>
+          <p class="label muted" style="margin-top:6px">按同时长比较</p>
+        </div>
+        <div class="card span2">
+          <div class="flex between">
+            <p class="title-md">次数趋势</p>
+            <div class="seg tonal" style="width:150px;padding:3px"><button class="on" style="padding:8px 0;font-size:12px">曲线</button><button style="padding:8px 0;font-size:12px">热力图</button></div>
+          </div>
+          <div class="sp"></div>
+          <svg viewBox="0 0 320 96" style="width:100%;display:block">
+            <path d="M4 76 L44 62 L84 70 L124 44 L164 52 L204 30 L244 40 L284 22 L316 28" fill="none" stroke="var(--md-primary)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="316" cy="28" r="5" fill="var(--md-primary)"/>
+          </svg>
+        </div>
+      </div>
+      <div class="sp-xl"></div>
+    </div>
+    <nav class="tabbar">
+      <button class="tab on">
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 11l8-6.5L20 11v8a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19v-8z" fill="currentColor"/></svg>
+        首页
+      </button>
+      <button class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 19V11M9.5 19V5.5M15 19V9M20.5 19H3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        洞察
+      </button>
+      <button class="tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="3.6" stroke="currentColor" stroke-width="1.9"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        我的
+      </button>
+    </nav>
+  </div>
+</div>
+
+</body>
+</html>

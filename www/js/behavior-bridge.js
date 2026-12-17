@@ -6,6 +6,7 @@
   let lastSnapshotState = null;
   let lastResponse = null;
   let latestRequestedRevision = -1;
+  let latestRequestedRuleVersion = '';
   const listeners = new Set();
   const timezone = () => {
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'local'; } catch { return 'local'; }
@@ -14,11 +15,18 @@
     const snapshot = statsSnapshot || (typeof global.buildStatsSnapshot === 'function' ? global.buildStatsSnapshot() : null);
     if (!snapshot) return { ok: false, accepted: false, reason: 'stats_unavailable' };
     const revision = Number.isFinite(Number(snapshot.revision)) ? Number(snapshot.revision) : 0;
+    const ruleVersion = String(snapshot.statsRuleVersion || 'unknown');
+    const cacheKey = `${revision}:${ruleVersion}`;
     const bridge = global.GuanjiNative?.behaviorSnapshot;
     if (!bridge || typeof bridge.request !== 'function') return { ok: false, accepted: false, reason: 'unavailable' };
-    if (lastResponse && Number(lastResponse.dataRevision) === revision && lastResponse.ok === true) return lastResponse;
-    if (pending.has(revision)) return pending.get(revision);
-    latestRequestedRevision = Math.max(latestRequestedRevision, revision);
+    if (lastResponse && lastResponse.ok === true
+      && lastSnapshotState?.dataRevision === revision
+      && lastSnapshotState?.statsRuleVersion === ruleVersion) return lastResponse;
+    if (pending.has(cacheKey)) return pending.get(cacheKey);
+    if (revision > latestRequestedRevision || revision === latestRequestedRevision) {
+      latestRequestedRevision = revision;
+      latestRequestedRuleVersion = ruleVersion;
+    }
     const payload = {
       schemaVersion: Number(snapshot.schemaVersion) || 1,
       dataRevision: revision,
@@ -34,7 +42,8 @@
     const request = Promise.resolve(bridge.request(payload)).then((response) => {
       /* #226：缓存同一 revision 的完整证据上下文，供 AI 引用校验；只缓存聚合快照。 */
       const responseRevision = Number(response?.dataRevision ?? revision);
-      if (response && response.ok === true && responseRevision < latestRequestedRevision) {
+      if (response && response.ok === true && (responseRevision < latestRequestedRevision
+        || (responseRevision === latestRequestedRevision && ruleVersion !== latestRequestedRuleVersion))) {
         return {
           ok: false,
           accepted: false,
@@ -46,6 +55,7 @@
         lastResponse = response;
         lastSnapshotState = Object.freeze({
           dataRevision: responseRevision,
+          statsRuleVersion: ruleVersion,
           snapshot: response.snapshot || null,
           statsSnapshot: response.statsSnapshot || response.snapshot?.statsSnapshot || null,
           evidenceGraph: response.evidenceGraph,
@@ -55,8 +65,8 @@
       return response;
     }).catch((error) => ({
       ok: false, accepted: false, reason: 'bridge_error', message: String(error?.message || error || ''),
-    })).finally(() => pending.delete(revision));
-    pending.set(revision, request);
+    })).finally(() => pending.delete(cacheKey));
+    pending.set(cacheKey, request);
     return request;
   }
   global.requestBehaviorSnapshot = requestBehaviorSnapshot;

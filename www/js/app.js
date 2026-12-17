@@ -71,11 +71,12 @@ document.addEventListener('focusin', (e) => {
   }
 }, true);
 
-/* #274：原生 Tab 只接管底部职责；WebView 继续作为正文和路由事实源。 */
+/* #274：原生 Tab 拥有原生模式下的选择状态；WebView 负责同步显示对应正文。 */
+let nativeTabGeneration = 0;
 function notifyNativeTabRoute(routeKey) {
   try {
     if (window.GuanjiNativeTab && typeof window.GuanjiNativeTab.onRouteChanged === 'function') {
-      window.GuanjiNativeTab.onRouteChanged(routeKey);
+      window.GuanjiNativeTab.onRouteChanged(routeKey, nativeTabGeneration);
     }
   } catch (_) { /* 原生桥不可用时保持纯 WebView 路径 */ }
 }
@@ -128,11 +129,19 @@ function notifyNativeTabBackdrop() {
 }
 document.addEventListener('scroll', notifyNativeTabBackdrop, { capture: true, passive: true });
 
-window.__guanjiSelectTab = function (screenName) {
+window.__guanjiApplyNativeTab = function (screenName, generation) {
   const tab = Array.from(document.querySelectorAll('.tab')).find((item) => item.dataset.screen === screenName);
   if (!tab) return 'pending';
-  tab.click();
+  const nextGeneration = Number(generation);
+  if (!Number.isSafeInteger(nextGeneration) || nextGeneration < nativeTabGeneration) return 'stale';
+  nativeTabGeneration = nextGeneration;
+  applyTabSelection(tab, false, false);
   return 'ok';
+};
+
+// Keep the legacy entry point while avoiding a synthetic click and route echo.
+window.__guanjiSelectTab = function (screenName) {
+  return window.__guanjiApplyNativeTab(screenName, nativeTabGeneration);
 };
 
 /* #278：原生“我的”只接收可渲染的设置快照；密钥、口令和原始记录永不出桥。
@@ -625,31 +634,40 @@ window.__guanjiSetNativeTabEnabled = function (enabled) {
   return 'ok';
 };
 
-// Tab 切换
-document.querySelectorAll('.tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-    tab.classList.add('active');
-    ['home', 'analysis', 'me'].forEach((name) => {
-      $('screen-' + name).classList.toggle('hidden', name !== tab.dataset.screen);
-    });
-    if (tab.dataset.screen === 'analysis') {
-      // #147：进入洞察页时恢复旧版自动检查；满足 Key + 近 7 天 ≥3 条且报告缺失/过期才请求。
-      maybeAutoGenerate();
-    }
-    if (tab.dataset.screen === 'me') {
-      if (typeof syncAISettingsInputs === 'function') syncAISettingsInputs();
-      if (typeof refreshMeSegs === 'function') refreshMeSegs();   // #121/#124：我的页全部 seg 滑块重定位（页面从隐藏变为可见）
-    }
-    moveTabSlide(tab, $('tabSlide'));
-    liquidTabPulse();
-    notifyNativeTabRoute(tab.dataset.screen);
-    notifyNativeTabBackdrop();
-    // 触摸点击只改变选中态，不保留按钮焦点；键盘操作仍保留 :focus-visible。
-    if (tab.dataset.focusOrigin === 'pointer') {
-      requestAnimationFrame(() => { if (document.activeElement === tab) tab.blur(); });
-    }
+function applyTabSelection(tab, notifyNative = true, pointer = false) {
+  if (!tab) return false;
+  document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+  tab.classList.add('active');
+  ['home', 'analysis', 'me'].forEach((name) => {
+    $('screen-' + name).classList.toggle('hidden', name !== tab.dataset.screen);
   });
+  if (tab.dataset.screen === 'analysis') {
+    // #147：进入洞察页时恢复旧版自动检查；满足 Key + 近 7 天 ≥3 条且报告缺失/过期才请求。
+    maybeAutoGenerate();
+  }
+  if (tab.dataset.screen === 'me') {
+    if (typeof syncAISettingsInputs === 'function') syncAISettingsInputs();
+    if (typeof refreshMeSegs === 'function') refreshMeSegs();   // #121/#124：我的页全部 seg 滑块重定位（页面从隐藏变为可见）
+  }
+  moveTabSlide(tab, $('tabSlide'));
+  liquidTabPulse();
+  if (notifyNative) notifyNativeTabRoute(tab.dataset.screen);
+  notifyNativeTabBackdrop();
+  // Touch input clears focus; keyboard navigation keeps its focus indicator.
+  if (pointer && tab.dataset.focusOrigin === 'pointer') {
+    requestAnimationFrame(() => { if (document.activeElement === tab) tab.blur(); });
+  }
+  return true;
+}
+
+// WebView-originated clicks notify Native. Native-originated selection calls
+// applyTabSelection directly and intentionally does not echo the route back.
+document.querySelectorAll('.tab').forEach((tab) => {
+  tab.addEventListener('click', () => applyTabSelection(
+    tab,
+    true,
+    tab.dataset.focusOrigin === 'pointer'
+  ));
 });
 
 // 初始滑块定位（首页）

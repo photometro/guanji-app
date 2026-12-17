@@ -47,7 +47,9 @@ const MOODS = ['平静', '放松', '愉悦', '无聊', '焦虑', '压力'];
 const STATS_TIMEZONE_KEY = 'guanji_stats_timezone_v1';
 const STATS_REVISION_KEY = 'guanji_stats_revision_v1';
 const STATS_SCHEMA_VERSION = 2;
-const STATS_RULE_VERSION = '3.60';
+const STATS_RULE_VERSION = '3.60.1-natural-week-full-v1';
+const WEEK_COMPARISON_MODE = 'current_week_to_date_vs_previous_full_week';
+const WEEK_COMPARISON_STATUSES = Object.freeze(['percentage', 'new', 'unchanged_zero', 'unavailable']);
 /* #198：同一统计时区复用格式化器，避免按记录/日期重复创建 Intl 实例。 */
 const STATS_DATE_FORMATTER_CACHE = new Map();
 

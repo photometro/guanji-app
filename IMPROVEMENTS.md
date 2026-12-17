@@ -11668,7 +11668,7 @@ AI 模式下隐藏的是重复的本地说明段，不是本地指标、图表�
 - #275–#281 的 NativeRoute 只接管经典/普通（含浅色、深色和降低透明度回退）模式；玻璃模式必须保持 WebView 唯一渲染，不能以“视觉等价”名义提前制作原生玻璃。
 - 玻璃原生重做在 #281 完成后重新测绘、重新编号、重新建立视觉契约和验收门，不得复用经典迁移的容差或直接复制旧实验实现。
 - 任一时刻只允许一个可见页面宿主、一个 Tab 实例和一个 SheetHost；不得再用多个 Activity 拼接迁移页面。
-- P0-L SQLCipher 许可证、供应链、API 23+、魅族、ABI、体积、性能、WAL、异常退出和损坏恢复全部通过后，才进入 Room 权威迁移。
+- P0-L SQLCipher 许可证、供应链、应用最低 API 26 下的 Native 运行、魅族、ABI、体积、性能、WAL、异常退出和损坏恢复全部通过后，才进入 Room 权威迁移。
 - 发行版继续保持 Local-first；本仓库不接入毕业设计后端、不增加服务器统计快照或双构建要求。
 
 ### 子任务索引
@@ -11680,7 +11680,7 @@ AI 模式下隐藏的是重复的本地说明段，不是本地指标、图表�
 | #233–#236 | v4.1.0–v4.1.3 | Room 权威、统计和记录写入链 | #232 |
 | #253–#254 | v4.1.4–v4.1.5 | 旧字段与日期迁移修复，形成 V2 稳定基线 | #236 |
 | #271–#272 | 重启阶段 | UI 原生化总计划、资产审计、归档与基线重置 | #254 |
-| #273–#281 | v4.2.0–v4.2.8 | 单宿主 Compose 经典模式视觉等价迁移与受控 WebView 兼容 | #272 |
+| #273–#281 | 原生化连续阶段；产品版本按 Gradle 当前值单调递增 | 单宿主 Compose 经典模式视觉等价迁移与受控 WebView 兼容 | #272 |
 | 待新编号 | v4.3.x | 洞悉系统原生改版 | #281 |
 | 待新编号 | #281 后独立阶段 | 玻璃版 Native 重做（直接基于已验收 Native 经典界面） | #281 |
 | 待研究排期 | 后续版本 | 女性模板和跨模式兼容 | 洞悉改版稳定 + 研究准入 |
@@ -11695,7 +11695,7 @@ AI 模式下隐藏的是重复的本地说明段，不是本地指标、图表�
 
 - 当前有效节点均有独立编号、版本标识、前置关系、实施清单和验收结果；历史编号不得被复用为新含义。
 - 不存在长期并行的两套统计、缓存、加密密钥或 WebView 业务实现。
-- v4.2.8 后核心业务由 Kotlin/Room/Compose 承担；旧 JS 核心和玻璃 WebView 业务回退已删除，静态说明页长期由 WebView 承载。玻璃模式在独立原生重做完成前不作为旧 WebView 核心功能继续提供。
+- #281 完成后核心业务由 Kotlin/Room/Compose 承担；旧 JS 核心和玻璃 WebView 业务回退已删除，静态说明页长期由 WebView 承载。玻璃模式在独立原生重做完成前不作为旧 WebView 核心功能继续提供。
 
 ### 记录
 
@@ -11726,7 +11726,7 @@ AI 模式下隐藏的是重复的本地说明段，不是本地指标、图表�
 
 1. 定义六类 Schema
 2. 建立直接/计时/补记/v3.53/v3.87/CSV/WebDAV/时区/异常日期/小组件/AI 缓存/迁移中断测试
-3. 锁定依赖、许可证、SBOM、HKDF、API 23+、魅族、ABI、体积、性能、WAL、损坏恢复和回滚。
+3. 锁定依赖、许可证、SBOM、HKDF、API 26 Native 运行、魅族、ABI、体积、性能、WAL、损坏恢复和回滚。
 
 ### 待确认问题
 
@@ -13102,7 +13102,7 @@ MainActivity（唯一窗口级宿主，继续承载 Capacitor Bridge）
 
 ### 版本与编号原则
 
-- 复用产品版本槽位 v4.2.0–v4.2.8；这些版本由新代码重新产生。
+- 早期版本槽位 v4.2.0–v4.2.8 已被当前版本 4.2.12/code134 取代；#280/#281 不得回退或占用旧 versionCode，后续版本按 Gradle 当前值单调递增。
 - 不复用旧任务编号；#240–#248 和旧工作区 #257–#270 永久保留历史含义。
 - 洞悉系统原生改版必须在 #281 后使用新的任务编号进入 v4.3.x。
 - 玻璃版 Native 重做必须在 #281 后使用新的任务编号独立排期；不得占用 #275–#281 的版本节点，也不得把旧 WebView 玻璃实现作为中间交付。
@@ -13113,7 +13113,7 @@ MainActivity（唯一窗口级宿主，继续承载 Capacitor Bridge）
 - 原生经典页面与 v4.1.5 WebView 在结构、文案、数据、图标、字体、几何、材质、动效和返回关系上等价；
 - 玻璃模式在迁移期保持 WebView 页面、玻璃 CSS 和交互行为不变；验收只检查 WebView 回退唯一性，不要求 NativeRoute 绘制玻璃材质；
 - WebView 稳定路径在迁移期不被改坏；
-- v4.2.8 后核心业务只由 Kotlin/Room/Compose 承担；#281 同步删除玻璃 WebView 核心回退，静态说明页长期保留 WebView。玻璃模式在后置原生玻璃计划完成前暂不恢复为核心功能；
+- #281 完成后核心业务只由 Kotlin/Room/Compose 承担；#281 同步删除玻璃 WebView 核心回退，静态说明页长期保留 WebView。玻璃模式在后置原生玻璃计划完成前暂不恢复为核心功能；
 - 洞悉内容改版、女性模式和其他产品扩展未混入本次迁移。
 
 ---
@@ -13475,7 +13475,7 @@ MainActivity（唯一窗口级宿主，继续承载 Capacitor Bridge）
 
 ---
 
-## 278. v4.2.5：我的、设置与 AI 设置视觉等价迁移 🟡 实施完成，待视觉签收
+## 278. 我的、设置与 AI 设置视觉等价迁移 ✅ 已完成（历史执行版本 v4.2.5；用户已视觉验收）
 
 ### 父计划与依赖
 
@@ -13510,7 +13510,7 @@ MainActivity（唯一窗口级宿主，继续承载 Capacitor Bridge）
 - 稳定构建/安装：`tools/build-apk.ps1 -Mode debug -Install` 成功，生成 `com.guanji.app` v4.2.5/versionCode 123，已安装并启动于魅族 MEIZU 21（`[序列号已省略]`）；APK SHA-256 `D2255B5C32769B71D54F6C160182CF08402E91EF7047DC85404A7034C61D72C2`，调试签名指纹 `0F14FD7EDA0C58BFF82144B8D5CB6A6AD19A79C48E25B0D5B640213E7DC97E0B`。
 - 真机证据：`debug/278-device-home.png`、`debug/278-device-settings.png`、`debug/278-device-settings.xml`、`debug/278-device-settings-scroll.png`、`debug/278-device-settings-scroll.xml`，已确认“我的”路由、滚动容器、主题/记录/提醒/实况通知/AI 设置/数据与隐私等节点存在，API Key 不出现在 UI dump。
 - 追加修复并复测：设置页接入 `NativeRoot` status-bar inset，避免标题被系统状态栏覆盖；`debug/278-device-settings-dark.png` 验证深色切换，`debug/278-device-settings-light-restored.png` 验证恢复浅色。
-- 当前仍需补齐同状态浏览器与真机并排截图的人工视觉签收；本轮 CUA 浏览器连接不可用，因此台账保持 `implemented_pending_visual_signoff`，未将 #278 虚报为视觉 `verified`。Dify 报告上传待服务可用后重试。
+- 当时状态（2026-09-16）：仍待同状态浏览器/真机并排签收；该记录已由后续用户视觉验收及迁移台账 `verified` 状态取代。
 
 ### #278 后续校准（2026-09-16，保持 v4.2.5）
 
@@ -13552,7 +13552,7 @@ MainActivity（唯一窗口级宿主，继续承载 Capacitor Bridge）
 
 - 静态门禁：`verify:native-ui-v2:preflight -- 278`、`verify:278`、`verify:276`、`verify:275`、`verify:274`、Kotlin 编译和 `git diff --check` 均需通过。
 - 真机验收：魅族设备分别检查首页→日历、首页→记录的立即帧与延迟帧；确认 Tab 在遮罩下可见、不可点击，Sheet 卡片位于最前；返回后 Tab 恢复点击和无障碍状态。
-- 未完成浏览器 CUA 并排签收前，#278 状态保持 `implemented_pending_visual_signoff`，不得宣称视觉验收完成。
+- 历史验收门槛：当时未完成浏览器 CUA 并排签收前，#278 不得宣称完成；该门槛已由后续用户验收关闭。
 - 本次收尾已在 v4.2.5（versionCode 126）完成构建并安装到魅族 MEIZU 21（`[序列号已省略]`）；APK SHA-256 为 `E615542DE2572297737B654F57921EDBEBB9516DCD686DCA21DD4CEFDBDCF6E4`，调试签名指纹与既有正式调试包一致。
 - 静态复核结果：`verify:native-ui-v2:preflight -- 278`、`verify:278`、`verify:276`、`verify:275`、`verify:274`、`node --check www/js/app.js`、`git diff --check` 均通过；离线 Kotlin 编译与稳定构建钩子均通过。
 - 真机证据：`debug/278-modal-home.png/xml`、`debug/278-modal-calendar-immediate.png`、`debug/278-modal-calendar-delayed.png/xml`、`debug/278-modal-record-immediate.png`、`debug/278-modal-record-delayed.png`、`debug/278-modal-home-after-record.png/xml`；确认立即/延迟帧的遮罩与 Sheet 层级、Tab 视觉保留、关闭后 Tab 恢复。
@@ -13640,7 +13640,7 @@ MainActivity（唯一窗口级宿主，继续承载 Capacitor Bridge）
 
 ---
 
-## 279. v4.2.6：备份、恢复与 WebDAV 视觉等价迁移 🟡 主体已实施，新增收口待完成
+## 279. 备份、恢复与 WebDAV 视觉等价迁移 ✅ 已完成（历史执行版本 v4.2.6；用户已验收）
 
 ### 父计划与依赖
 
@@ -13765,11 +13765,21 @@ MainActivity（唯一窗口级宿主，继续承载 Capacitor Bridge）
 - 新增 `NativeBackupSurface.kt`，保留最新备份、三条可见历史区、内部滚动、固定 footer、未配置 WebDAV 和空文件状态；图标改为 Compose Canvas 矢量绘制，避免系统字体/Emoji 在不同设备漂移。
 - 备份上下文、WebDAV 配置、上传、自动同步、删除和恢复动作均复用既有 JS/Capacitor 协议，不复制加密、文件名或 `BackupEnvelope` 规则；玻璃模式继续保留 WebView 唯一渲染。
 - 已通过 `npm run verify:279`、`npm run verify:native-ui-v2:preflight -- 279`、`node --check www/js/app.js`、Kotlin 编译和统一 APK 构建；版本 `versionCode 128 / versionName 4.2.6`，真机 `[序列号已省略]` 安装启动通过。
-- 真机证据索引：`debug/visual-migration/#279-device-evidence.json`。本条目仍需用户对照 WebView 完成最终视觉签收后，才可将台账状态改为 `verified`。
+- 当时状态（截至 2026-09-17）：仍需用户完成最终视觉签收；该记录已由后续用户验收及迁移台账 `verified` 状态取代。
 
 ---
 
-## 280. v4.2.7–v4.2.8：默认原生入口、分领域接口收口与跨设备稳定性观察 🟡 接口收口已实施，弹性布局、视觉一致性与完整稳定性观察待收口
+## 280. 默认原生入口、分领域接口收口与跨设备稳定性观察 🟡 待最终收口；不预设产品版本号
+
+> 当前统一状态和执行顺序见 [`PLAN-RECONCILIATION-280-281-2026-12-16.md`](docs/native-rewrite/PLAN-RECONCILIATION-280-281-2026-12-16.md)。本文的历史实施记录按发生时的状态保留；当前状态以该统一对账和最新匹配产物的报告为准。
+
+### 当前状态快照（2026-12-16）
+
+- 代码基线为 `4.2.12/code134`、minSdk 26。#280/#281 不绑定旧计划中的 `v4.2.7–v4.2.8` 槽位；下次版本按 Gradle 当前值单调递增。
+- P0/P1 响应式审计、P4 自动闸门与 R9 三设备 Footer/safe-area 检查通过。当前 P5 同构建证据覆盖魅族 18S、魅族 21 与 OnePlus PLZ110，三台均为 4.2.12/code134。
+- P6 现场闸门已于 2026-12-17 通过：魅族 21 与 OnePlus PLZ110 同时在线，设备 APK SHA 均与本地产物一致；验证器确认 P4 三设备矩阵、同构建 P5 三设备合并证据、R9 与迁移契约通过。报告：debug/visual-migration/#280-p6-elastic-20260922/p6-report.json。
+- VC0–VC3（包括 VC3-R2 变量字体、API26 Native 验证及字体许可/性能收尾）已有 2026-09-29 签收记录；VC4–VC6 未完成。2026-12-16 新生成的组合复验报告因当前 `apk-build-summary.json` 为失败且缺版本/SHA 而阻断，属于本次构建身份复验失败，不推翻旧签收，也不算本次复验通过。
+- #280.1 自然周统计口径实现、9/9 专项验证、构建与双魅族运行验收已完成，P6 现场闸门也已通过；P7 与 VC4–VC6 和 #280 总体验收仍未完成，#281 不开始。
 
 ### 父计划与依赖
 
@@ -13785,7 +13795,7 @@ MainActivity（唯一窗口级宿主，继续承载 Capacitor Bridge）
 1. 默认经典 route 进入 NativeRoot；静态说明页和玻璃模式仍可使用 WebView，但玻璃模式不得与 NativeRoute 重叠渲染。
 2. 回退开关只切 UI 实现，不切领域权威；记录写入与统计始终以 Room/Kotlin 为唯一来源，设置、密钥和备份继续遵守各自已确认的安全存储与文件协议。
 3. 覆盖冷启动、热启动、前后台、进程死亡、跨午夜、通知、小组件、WebDAV、AI、低内存和离线。
-4. 覆盖魅族 Flyme、至少一个其他 Android 品牌、API 23+、窄屏、大字号、深色、经典降低透明度、玻璃 WebView 回退、减少动效和手势导航。
+4. 覆盖魅族 Flyme、至少一个其他 Android 品牌、API 26 Native 最低系统、窄屏、大字号、深色、经典降低透明度、减少动效和手势导航；API 26 WebView fallback 不纳入验收。
 5. 收集 ANR/FATAL、启动耗时、内存、数据库、快照 revision 和 UI route 诊断证据。
 6. 不建立一个包揽所有业务的“大一统 Bridge”。按稳定业务边界定义 `RecordFlowGateway`、`InsightGateway`、`SettingsGateway`、`BackupGateway`、`DataMaintenanceGateway`；各 Surface 只依赖自身 Gateway，公共层只复用 `CommandEnvelope(requestId, dataRevision)` 与 `CommandResult(status, dataRevision, error)`。
 7. 对每个 Gateway 提供迁移期 JS Adapter；Adapter 可以调用既有无 UI JS/Capacitor 协议，但不得点击 DOM、操纵 WebView backdrop、切换页面宿主或用轮询猜测完成状态。所有读取使用异步单次请求和 revision 去重，所有写入使用显式结果回调。
@@ -13794,7 +13804,7 @@ MainActivity（唯一窗口级宿主，继续承载 Capacitor Bridge）
 10. 更新 `MIGRATION-LEDGER.md`、route map、功能矩阵和维护手册，逐项登记 Interface、当前 Implementation、#281 目标 Implementation、输入输出、错误码、隐私边界和删除条件。
 11. 将 `GuanjiShadowDatabase` 等仍使用“影子库/不承担权威”的过期注释与 v4.1.3 后 Room 权威事实统一；只修正文档和命名认知，不在 #280 改变已验证的数据格式。
 
-### #280 新增收口：跨设备弹性布局稳定化（基于 #273–#279 已完成资产的修订版） 🆕 待实施
+### #280 收口：跨设备弹性布局稳定化 🟡 P0/P1、P4、R9、P5、P6 通过；#280.1 已完成；VC4–VC6、P7 未完成
 
 > **2026-09-19 方案边界修订**：#273–#279 已经完成并冻结单一 NativeRoot、Tab 安全区、记录内容滚动与固定 footer、日历明细内部滚动、SettingsMetrics，以及 #279 三类输入型 Sheet 的 IME/键盘适配。#280 不再重复建设这些能力，只补齐统一窗口度量、跨设备约束和自动响应式验收。后续实施必须优先复用既有组件和规则。
 
@@ -13945,11 +13955,11 @@ OnePlus PLZ110（1216×2640、560dpi、约 347dp 宽、手势导航）在直接�
 4. 主力机禁止执行清除全部数据、覆盖恢复或会改变真实记录的 fixture；破坏性流程使用隔离设备/测试包/可恢复 fixture，只验证主力机的展示、取消和路由。
 5. 每个证据必须记录设备、分辨率、density、fontScale、导航模式、系统栏 Insets、IME 状态、版本、route、dataRevision、截图和 UI bounds。
 
-#### P6：与视觉等价迁移的关系
+#### P6：弹性布局现场收口
 
-1. 视觉参数继续以 v4.1.5 WebView、#270 测绘和已签收 Native 页面为基准；响应式修复不得借机重新设计卡片、字体、动画或信息层级。
-2. 基准窗口中误差继续遵循共享组件 ≤1dp、页面容器 ≤2dp、动画关键帧 ≤3dp；非基准窗口重点验证约束关系、可达性和不裁切，不要求把所有元素固定在同一物理坐标。
-3. 如果 WebView 本身在某个极端宽高/fontScale 状态也存在裁切，先登记为基线缺陷；不得为了“1:1”把已知裁切复制到 Native，也不得未经确认自行重做视觉。此类情况单独回到 #280 评审。
+P6 核对 P0/P1、P4、P5、R9 与迁移台账，并要求当前设备批次满足至少一台魅族 + OnePlus（最多两台同时连接）。P6 验证器最新报告必须为通过；现场未连接设备、缺失报告或产物身份不匹配均为阻断，不得按旧报告签收。
+
+视觉基线仍以 v4.1.5 WebView、#270 测绘和已签收 Native 页面为准：基准窗口共享组件误差 ≤1dp、页面容器 ≤2dp、动画关键帧 ≤3dp；非基准窗口验证约束关系、可达性与不裁切。若 WebView 极端状态自身裁切，先登记基线缺陷，不复制缺陷，也不擅自重做视觉。
 
 #### P7：完成条件与 #281 阻断关系
 
@@ -13959,6 +13969,7 @@ OnePlus PLZ110（1216×2640、560dpi、约 347dp 宽、手势导航）在直接�
 - 所有已原生化核心页面接入统一窗口/Insets 契约；已完成的页面容器、Footer、Tab、SettingsMetrics 和 #279 输入组件保持原 owner，不被平行组件替换；
 - OnePlus 当前两个问题以及首页白条、深色背景、Sheet/footer/IME 历史问题均进入 Regression Checklist；
 - 自动窗口矩阵、现有视觉闸门、领域功能测试、构建和无 FATAL/ANR 检查全部通过；
+- P6 最新现场验证通过；#280.1 自然周统计语义收口完成；VC0–VC6（含 VC6 fail-closed 与三设备同态验收）独立通过；
 - 魅族与 OnePlus 至少各完成一轮真机布局验收，破坏性流程在隔离环境完成；
 - `MIGRATION-LEDGER.md`、`NATIVE-MIGRATION-CHECKLIST.md`、`docs/REUSE-RULES.md` 和 #280 实施报告同步记录冻结资产、唯一 owner、适用边界和证据路径；
 - 在不修改 Compose 调用方布局的前提下，#281 可以仅替换 Legacy JS Adapter 为 Kotlin/Room/Filesystem/WebDAV Adapter。
@@ -13970,7 +13981,7 @@ OnePlus PLZ110（1216×2640、560dpi、约 347dp 宽、手势导航）在直接�
 - 不发布“原生化稳定完成”的发行版；
 - 新发现的同类设备问题继续归入 #280 响应式问题矩阵，不另起分散编号。
 
-#### #280 新增阻断分支：跨设备视觉一致性收口（VC0–VC6） 🆕 执行中（VC0–VC3 已完成；VC4–VC6 待实施）
+#### #280 新增阻断分支：跨设备视觉一致性收口（VC0–VC6） 🆕 执行中（VC0–VC3 已完成；VC4 首页常规卡片 R5 三设备统一剖面已齐、最终验收待 VC6；其余组件族与 VC5–VC6 待完成；VC5–VC6 待完成）
 
 ##### 2026-09-30 审查修订 R1（ideas-contract/v2）
 
@@ -13993,6 +14004,82 @@ OnePlus PLZ110（1216×2640、560dpi、约 347dp 宽、手势导航）在直接�
 - 阻塞决策：暂无。性能/包体数值在无用户确认预算前只记录为观测基线，不擅自新增数值门槛。
 
 本修订优先于本分支内与之冲突的旧计划文字；旧方案及运行记录保留为历史，不改写历史结果。
+
+##### 2026-12-17 VC4 双魅族组件采样进度（阶段性完成，VC4 未签收）
+
+- 新增 Run02，补齐设置卡片、备份/恢复 Sheet、恢复演示确认、洞悉卡片与 Tab 的浅色双魅族样本；两设备隔离包实际安装 SHA 一致，逐文件证据见 debug/visual-migration/#280-vc4/components-20261217/manifest.json。
+- 本轮未修改产品代码、字体、阴影、版本或用户数据。局部采样未发现足以支持替换阴影实现的差异；该结论不替代 VC6 全轮廓自动评分和三设备视觉签收。
+- 当前仍需 OnePlus PLZ110 + 魅族21 同构建/同 fixture 跨品牌采样、候选渲染比较、VC5 几何/功能回归及 VC6 fail-closed/自动与人工验收；#280 和 VC4 均保持未完成。
+- ADB 端口/低权限复发快检已沉淀至 docs/REUSE-RULES.md 8.19，并提供 tools/adb-existing-server.ps1；后续真机任务统一从此入口连接既有 server。 入口已通过双设备列表和指定设备 API 读取验证。
+##### 2026-12-17 VC4 OnePlus + 魅族21 跨品牌采样（Run03，采集完成、候选比较待做）
+
+- Run：`RUN-20261217-280-VC4-CROSSBRAND-01`。使用隔离包 `com.guanji.app.vc4probe 4.2.12-vc4-probe/code134`，本地与两机安装 APK SHA-256 一致；浅色、手势导航、采样 fontScale=1.0、空记录列表。魅族21 原 fontScale 1.06 已恢复，OnePlus 保持1.0；正式包和真实记录未触碰。
+- 完成首页、记录入口/详情、我的/数据隐私、备份与恢复、恢复演示确认层（取消）、洞察页及选中洞察 Tab 的同态采集。fixture 定义 `[]` SHA-256 为 `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`；内部数据库字节和 dataRevision 未读取，不能用于 VC6 最终签收。
+- dp 归一的普通卡片边缘剖面显示 OnePlus 阴影较魅族21更暗、扩散更宽：首页/洞悉在距边缘0.5dp处 ΔR=23.5 vs 9.1，1dp处14.5 vs 3.8，2dp处7.0 vs 1.5，4dp处归零；设置卡片方向相同。Tab 单独观察也显示 OnePlus 更重，不与普通卡片合并评分。详情/备份 Sheet 的遮罩底色样本不可比，未作强度结论。
+- 只读源码审计发现各页面仍分散使用 `Modifier.shadow`（普通卡片约1–2dp、经典 Tab 10dp、Sheet 18–22dp），没有共享 NativeShadow owner。该结果支持“进入受控候选试验”，但不足以单独认定 OEM/RenderNode 根因；未改生产代码或阴影参数。
+- 证据与逐文件哈希：`debug/visual-migration/#280-vc4/cross-brand-20261217/manifest.json`；详细剖面和报告：`shadow-profiles.json`、`RUN-20261217-280-VC4-CROSSBRAND-01.md`。设备临时截图/XML 已按精确路径清理，ADB 既有 5038 服务未重启。
+- 下一步 VC4：先只对普通卡片族比较当前 Compose elevation 与显式参数化绘制/alpha-mask 候选，魅族21继续作为目标基准；Tab、记录详情 Sheet、备份 Sheet 后续各自隔离验证。候选未通过前不扩大到全局阴影迁移；VC4、VC5、VC6及#280均未签收。
+- D-VC4-01（2026-12-17，范围校正）：上一轮候选曾临时扩展到洞悉卡片并采集了探索截图；对照本计划“每次只试一个组件族、先首页常规卡片、洞悉卡片后续单独验证”的顺序后，洞悉样本不纳入本轮验收，并在后续候选 APK 中恢复洞悉原平台阴影。本轮正式候选仅覆盖首页常规卡片；不改变 VC4 的组件族顺序或验收阈值。
+
+##### 2026-12-17 VC4 首页常规卡片候选双魅族复测（Run04，等待 OnePlus 候选复核）
+
+- Run：`RUN-20261217-280-VC4-HOME-CANDIDATE-02`；关联跨品牌基线 Run03。预检返回 `Missing v2 metadata; use the documented legacy mapping`，因此按 `implement-ideas` 的 legacy 兼容说明读取当前 #280 R1 决策；未把结构校验结果冒充为通过，也未更改原计划契约。
+- 候选 APK：隔离包 `com.guanji.app.vc4probe`，`4.2.12-vc4-probe/code134`，本地 APK SHA-256 `C8AFA0B0C696B5C1F71DD9820871C1D66F7F20EF5E8D044700978040FF1C0061`，44,088,971 bytes；魅族18s与魅族21安装后的 `base.apk` 哈希均一致。普通 `debug`/`release` 的 `VC4_SHADOW_CANDIDATE=false`，仅隔离 `vc4Probe` 为 true；未安装到正式包。
+- 正式候选范围：只在首页常规卡片用应用内 alpha-band 绘制候选替代平台 elevation；洞悉卡片已恢复原 `Modifier.shadow`，上一轮洞悉候选截图保留为探索材料、不用于验收。候选不含品牌、型号、API、density 或屏幕尺寸分支。
+- 同态条件：M18s API33、1440×3200、density 4.0；M21 API36、1080×2340、density 2.75；浅色、手势导航、空记录 fixture、采集时 `fontScale=1.0`。M21 采集后恢复原 `1.06`，M18s 保持 `1.0`；两机夜间模式为 no、导航模式为 gesture。fixture 定义 `[]` SHA-256 `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`；仅观察隔离包空状态，不读写正式数据库。
+- 首页阴影剖面按边缘外侧 0.5/1/1.5/2/2.5/3/4dp 采样，垂直方向平均 ±4dp，记录背景 R 通道减样本 R 通道：M18s 原基线 `[8,2,1,1,0,0,0]`、候选 `[8,4,3,1,0,0,0]`；M21 原基线 `[11,3,2,2,1,1,0]`、候选 `[10,4,3,2,0,0,0]`。候选与用户指定的 M21 原生基线最大差 1 灰阶；候选在两台魅族之间最大差 2 灰阶，轮廓尾部均于 2.5dp 内归零。此为首页局部轮廓实验，不代替 VC6 全轮廓阈值或人工签收。
+- 几何保护：每台设备基线/候选无障碍树 bounds 数量和顺序一致（M18s 56 项、M21 59 项，全部逐项相同）；未发现布局测量变化。两机当前候选 APK 与本地 APK 哈希一致。
+- 根因判断：同一 Compose `Modifier.shadow(2.dp)` 在跨品牌 Run03 中产生的普通卡片阴影明显不同；本轮应用拥有的显式绘制候选在两台魅族上接近同一 dp 轮廓并保持 bounds，支持“平台 elevation/RenderNode 阴影管线差异是主要像素根因，阴影职责分散是维护风险”的判断。由于设备品牌与 Android/API 版本并非正交，本证据不能单独区分 OEM 与系统渲染器贡献；必须在 OnePlus 安装同一候选 APK 后复核，不能据此宣布三设备问题已解决。
+- 证据：`debug/visual-migration/#280-vc4/root-cause-20261217/manifest-home-r3.json`、`home-candidate-r3-profile.json`、四份首页截图/XML；构建日志 `debug/apk-build-20261217-vc4-home-r2.log`；完整报告 `outputs/guanji-app_实施v4.2.12_条目280-VC4首页阴影候选_2026-12-17_RUN-20261217-280-VC4-HOME-CANDIDATE-02.md`。
+- 当前结论：双魅族首页候选达到本阶段初筛，Run04 因缺 OnePlus 候选运行证据保持 `blocked-environment`，VC4 未签收。下一步用同 SHA 候选 APK 在 OnePlus + 魅族21 完成同 fixture/route/theme/fontScale 首页采样；通过后再按 VC4 顺序独立验证设置、记录/备份 Sheet、洞悉和 Tab 组件族。性能/动画观察、VC5 几何与功能回归、VC6 fail-closed 与三设备最终矩阵均未完成。
+##### 2026-12-17 VC4 首页常规卡片 R5 OnePlus + 魅族21 候选复核（Run05，局部通过）
+
+- Run：RUN-20261217-280-VC4-HOME-CANDIDATE-03。本轮只验首页常规卡片族；不代表VC4或#280签收。
+- 候选包 com.guanji.app.vc4probe 4.2.12-vc4-probe/code134，本地与两机安装 base.apk SHA-256 同为 303D4BCAD715B6E9218A612E103CF9B0EB1BF9333DA71742126A70B2D1B6E74E。正式版和正式记录未触碰。
+- fixture 为隔离空记录 []，SHA-256 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945；浅色、手势导航、空态首页、采样 fontScale 1.0。魅族21原 fontScale 1.06 已恢复并复核，一加为1.0。
+- R5 仅将 app-owned shadow 垂直偏移从0.5dp归零。OnePlus 平台 Modifier.shadow(2.dp) 采样明显重于魅族21；R5 alpha-band 候选在两机直边最大差1个R通道灰阶、角部最大差2，与魅族21原生平台参考最大差为直边2/角部1。详见 candidate-r5/home-candidate-r5-profile.json。
+- Bounds保护：魅族21基线/R5为59/59节点且0差异；OnePlus平台控制/R5为54/54且0差异。
+- OnePlus单次帧观察：平台控制682帧、16帧卡顿/2.35%、p50/p90/p95/p99=6/10/12/16ms；R5为694帧、19帧卡顿/2.74%、6/11/12/18ms。该观察不构成性能签收。
+- 平台 elevation/RenderNode 阴影链路在设备图形栈上的输出差异得到支持；品牌、Android/API和图形栈混杂，不能归到单一厂商。共用dp绘制候选无设备分支，初步收敛当前两机差异。
+- 局限：魅族18s尚未运行R5；深色表面未测；设置、记录详情/备份Sheet、洞悉、Tab仍须按VC4顺序单独验证；VC5、VC6及#280均未完成。
+- 报告：outputs/guanji-app_实施v4.2.12_条目280-VC4首页阴影跨品牌候选复测_2026-12-17_RUN-20261217-280-VC4-HOME-CANDIDATE-03.md。
+
+##### 2026-12-17 VC4 首页常规卡片 R5 三设备统一剖面（Run06，测量齐备，最终验收待 VC6）
+
+- Run：RUN-20261217-280-VC4-HOME-CANDIDATE-04。只覆盖首页常规卡片，不签收 VC4/#280。
+- 以同一脚本 measure-home-shadow-profile.ps1 统一重算 M18s/M21/OnePlus 的平台基线与 R5 截图；此前 Run05 ad-hoc 剖面的跨设备差值声明由 Run06 统一剖面 supersede。规范数据见 candidate-r5-three-device-profile.json。
+- R5 三机直边剖面最大差：0.5dp处3个R灰阶，1dp处≤1，1.5dp处0，2dp处≤1，2.5dp后为0；圆角最大差1。OnePlus平台基线在0.5dp左边为22，R5降至7；魅族21平台参考为11、R5为10。统一绘制在三机收敛，不含设备分支。数值仍待VC6既定闸门和人工复核，不据此自行设定阈值。
+- Bounds 对照均0差异：M18s 56/56，M21 59/59，OnePlus 54/54。R5安装包 SHA、fixture 和浅色/手势导航/fontScale 条件绑定情况见 Run06 报告。
+- 魅族18s本轮已安装同一 R5 隔离 APK并完成稳定帧采集；1.3秒启动截图为空白，已标记无效，等待4秒后的正常截图作为唯一有效样本。字体比例保持1.0，没有修改设置。
+- 当前 ADB 既有5038只列出魅族18s、5037无设备，因此 OnePlus 候选截图复用前一 Run05 已核验的同 SHA、同 fixture 样本；不声称本批次同时连接或重新采集 OnePlus。
+- R5性能只有 OnePlus 每变体一次观察，不能作为性能验收。下一步是独立处理记录详情 Sheet；其他 VC4 组件族、VC5、VC6 仍待完成。
+- 报告：outputs/guanji-app_实施v4.2.12_条目280-VC4首页阴影R5三设备统一剖面_2026-12-17_RUN-20261217-280-VC4-HOME-CANDIDATE-04.md。
+
+##### 2026-12-17 ADB 首次端口诊断（已由后续现场核对取代）
+
+- 当时的单次诊断看到 5037 空列表、5038 只列出魅族18s。该观察后来证实不是电脑的完整服务状态，因为 Windows 主机上同时存在多个 ADB server。
+- 对 5037 启动服务返回 Win32 10048；普通执行环境看不到该 listener/PID。未再启动 5037、5038 或 5039，也未停止任何既有进程。
+- 这次首次假设 5038 是唯一项目端口，后来由 PID/端口归属核对推翻。禁止把这一历史约定作为后续命令默认值。
+- 这次排查显示错误的端口选择和不一致的执行环境查询容易把 ADB 问题误判为手机权限问题，之后按 Windows 主机进程归属解决。
+
+##### 2026-12-17 VC4 Record Details 双魅族采集与 OnePlus ADB 阻塞（已由后续采集收口）
+
+- 魅族 18s 已安装隔离的 control `com.guanji.app.vc4control` 与 candidate `com.guanji.app.vc4probe`，均为 4.2.12/code134；正式包 `com.guanji.app`、正式记录和版本号未动。相同空 fixture、浅色/手势导航/fontScale 1.0 下完成 Record Details 只读渲染采集，没有保存记录。
+- Control/candidate UI 树均 57 节点、bounds 差异 0，Sheet bounds `[48,601][1392,2980]`。截图与 XML 的 SHA、采集条件和历史状态更新写入 `debug/visual-migration/#280-vc4/record-detail-shadow-candidate-20261217/RUN-20261217-280-VC4-RECORDDETAILS-CANDIDATE-01.md`。两图均有测试浮动控件，若测量涉及左下局部需先屏蔽该区域。该采集只证明候选已运行与布局未变，不是阴影通过结论。
+- OnePlus PLZ110 在 PnP 曾被枚举为 Started/ProblemCode 0，但不在当前 ADB 设备列表；旧 5039 进程日志记录打开 OnePlus USB handle 时 Win32 Error 5。检查到执行 shell 是 Medium integrity；sandbox `require_escalated` 并非 Windows UAC 提权，不能修复由 ADB server 持有的 USB handle 权限。
+- 本轮最后一次单端口诊断显示 `5038: no existing listener`；此前曾显示该端口只有魅族18s。该变化原因未确认，不能称为对话压缩造成，也不代表 OnePlus 硬件/调试设置有错。5037 曾空列表且启动返回 10048；不扫描、启动或切换到 5037/5039。
+- 按用户指示，魅族18s 采集后暂停设备操作。VC4 Record Details 的 OnePlus 候选采集及阴影分析仍待完成，VC4/VC5/VC6/#280 均未签收。
+
+##### 2026-12-17 ADB 双机连接已恢复（取代旧 5038 规则）
+
+Windows 主机上 5037 持有一加，5038 持有魅族 18s。关闭冗余的 5039、5042、5038 后单独重新初始化魅族 USB 接口。5037 同时读取到 MEIZU 18s 和 PLZ110，保留一加原有两条转发。冗余 ADB 服务进程 属于重复的 5039 server，其 Error 5 不是需要 UAC 提权运行 ADB 的证据。项目连接脚本与 P6 统一使用 5037。详见 [ADB 排障手册](docs/ADB-TROUBLESHOOTING.md)。随后已完成一加记录详情候选采集。
+
+##### 2026-12-17 VC4 Record Details OnePlus 候选采集及双魅族数据比较
+
+- 一加 `PLZ110` 的隔离候选包已覆盖安装为本地候选 APK SHA `8A46D5...4CDA0`，读取设备 base.apk SHA 验证完全一致。API 37、1216×2640、560 dpi、fontScale 1.0、浅色、手势导航；首页显示0条记录，详情页未保存。
+- 复用魅族18s当前control/candidate样本和魅族21平台基线，没有重采任一魅族。候选/控制设备内记录详情节点均为57项，bounds逐项相同；一加Sheet为`[42,234][1174,2542]`。
+- 统一脚本在Sheet纵向52%位置、左右边缘外0.5至6dp采样；魅族18s与一加候选剖面逐点完全相同。与魅族21平台基线采样最大差异为2个红通道灰阶，候选尾部于2.5dp归零而基线有1至2灰阶延伸。该局部结果不代表全轮廓或VC6验收通过。
+- 报告、截图、逐点剖面和哈希位于`debug/visual-migration/#280-vc4/record-detail-shadow-candidate-20261217/`。本组件仍需完整轮廓/角部/顶底检查，VC4其他组件族、VC5、VC6和#280保持未签收。
 
 ##### VC3 复盘形成的后续硬规则
 
@@ -14216,7 +14303,17 @@ VC3-R2 已建立并签收 `NativeTypography`，它是当前字体、变量字重
 - 修复：备份页统一采用 `imeDp - navigationBarDp` 的单一整 Sheet 位移，内部保持一个 `weight(1f, fill=false)` 滚动视口，字段只在该视口内执行共享 `BringIntoView`；未加密→已加密继续保持原有 `bringIntoView=false` 的整卡片策略。
 - 防回归：新增 `debug/verify-280-ime-input.cjs` 并接入 `npm run verify:280`；静态闸门、构建签名和魅族 21 服务器配置三输入框键盘证据通过。证据：`debug/ime-regression-meizu21/config-ime.png`、`config-ime.xml`。本机/服务器加密恢复因当前设备没有可用备份文件未执行真实导入，需用隔离加密 fixture 继续验收。
 
-### #280.1 子待办：首页“较上周”改为自然周对比（🆕 待实施）
+### #280 衍生修复：Native Tab 快速切换路由回跳（2026-11-25，4.2.12/code134，不升版本）
+
+- **现象与原因：** 用户在真机快速切换首页、洞悉、我的时，正文短暂在旧页之间跳动后才落到最后选项。Native 侧以 .tab.click() 同步 WebView 正文，会重新进入 JS 用户点击处理器并产生反向路由回声；延迟到达的旧回调又可能覆盖新选择。
+- **修复范围：** 保持 NativeRoot 为唯一 Tab 选择 owner；Native→WebView 使用不触发 DOM click 的直接页面同步；通过单调 generation 忽略过期 JS 路由回调，避免其触发路由绑定或快照副作用。只处理路由同步，不改变 Tab 视觉、动画、页面结构或数据逻辑。
+- **真机验收：** 4.2.12/code134 在 OnePlus PLZ110 使用同签名保留数据覆盖安装。三个 Tab 混合快速切换 11 次，并对“洞悉↔我的”定向往返 12 次；录屏采样中页面内容与 Tab 高亮一致，最后停留在最后选择的页面；复测窗口没有 FATAL/ANR 匹配。本轮未卸载、未清数据、未操作记录。验收证据位于 debug/visual-tests/tab-route-run02/。
+- **产物身份：** 最终 APK SHA-256 A1A821F3395A743A4AE1FCEFE6B6C2BFF9B3C0E271BA58B10407C680AB17F262；包签名与设备已安装版本一致。
+- **流程记录：** 共享契约（当前活动 Run02，保留 Run01 历史）：debug/guanji-app_4.2.12_280-tab-route-stability_2026-11-25_RUN-20261125-280-tab-route-01_contract.md；Run01 与 Run02 报告分别位于同目录下对应 RUN-01_report.md、RUN-02_report.md。
+- **当前进度：** 本条 Tab 路由衍生修复已完成真机验收；这不代表父计划 #280、弹性布局或 VC3–VC6 全部完成。
+- **数据保护：** 版本维持 4.2.12/code134；使用保留数据覆盖安装，没有清除用户记录。
+
+### #280.1 子待办：首页“较上周”改为自然周对比（🟡 专项验收通过；待父级签收条件）
 
 **提出日期：** 2026-09-28
 
@@ -14247,7 +14344,10 @@ VC3-R2 已建立并签收 `NativeTypography`，它是当前字体、变量字重
 
 **新增记录（2026-09-28）：** 用户确认采用自然周对比，并要求作为 #280 子待办登记。此前 #209 的“上周同期”记录属于历史实现/当时决策，不代表本子待办口径；本条作为后续明确修正，实施时以本条为准。
 
-## 281. v4.2.8：经典版 JS 核心收口与原生化验收 🆕 待实施
+**实施进度（2026-12-16）：** RUN-20261216-2801-01 的自然周统计实现、9 项固定 fixture/契约测试、启动快照和首页布局专项检查通过。通过项目构建入口生成 `4.2.12/code134` debug APK（SHA-256 `A552431E21EB4A0884FA718B7184B248F2A008DB5B7F9BD25DFB1140FF83EB0D`，签名摘要 `0F14FD7EDA0C58BFF82144B8D5CB6A6AD19A79C48E25B0D5B640213E7DC97E0B`）；保留数据覆盖安装到魅族 18s 和魅族 21，两机安装包哈希均与本地产物一致，应用启动正常。真机首页读取确认本周数据与“较上周”数值均在单行布局中完整显示；完整零基数、边界、旧记录兼容及数据状态由固定 fixture 契约测试覆盖。Gradle 原错误由旧 Gradle 用户目录下生成的 Groovy 脚本闭包类加载状态异常触发；使用项目 `outputs` 下隔离的新 `GRADLE_USER_HOME` 重新生成脚本类后构建通过，复用原依赖与 Wrapper 缓存，未删除或清空原缓存。父级 `npm run verify:280` 已补跑，但因当前设备批次只有两台魅族、P6 要求当前批次含魅族与 OnePlus 而停在 P6；故 #280 仍待父级签收，#281 不启动。本项代码、构建及双魅族同包运行验收已通过；父级门槛状态见迁移台账与实施报告。版本未变更。
+
+**双魅族 P5 续验（2026-12-17，RUN-20261217-280-P5-MEIZU-01）：** 魅族 18s 与魅族 21 已安装包均为 `4.2.12/code134`，设备端 `base.apk` SHA-256 都与本地 APK `A552431E21EB4A0884FA718B7184B248F2A008DB5B7F9BD25DFB1140FF83EB0D` 一致。`npm run verify:280:p5` 只读回归通过，报告 `debug/visual-migration/#280-p5-regression-4.2.12-134-RUN-20261217-280-P5-MEIZU-01-meizu/p5-report.json` 状态 `current_meizu_batch_passed_pending_oneplus`；两机记录计数均 `62→62`、快照稳定、启动空窗口为 false、生命周期/路线/计时偏好恢复/Activity 检查均通过。魅族 18s 计时路线的一次 UIAutomator idle dump 超时由该路由的截图回退承接，`evidenceUsable=true`，没有造成整项失败。P6 未在双魅族批次运行；需 OnePlus + 一台魅族同批复验。
+## 281. 经典版 JS 核心收口与原生化验收 🆕 待实施（前置：#280 完整签收；版本待按当前 Gradle 值递增）
 
 ### 父计划与依赖
 
@@ -14264,7 +14364,7 @@ VC3-R2 已建立并签收 `NativeTypography`，它是当前字体、变量字重
 2. 保留关于、隐私、帮助、更新说明和许可证等静态 WebView 内容；静态页不得访问核心数据写入接口。玻璃模式在玻璃原生重做完成前暂不作为独立 Native 材质提供，用户请求统一安全回落到已验收的 Native 经典界面并保留偏好，不通过 WebView 继续承载业务，也不得出现空白壳。
 3. 清理旧 route、双向 UI 状态同步、临时 feature flag、旧 fixture 和迁移期适配器。
 4. 保留数据/备份兼容读取器、未知字段、v3.53/v3.87/v4.1.5 恢复测试和必要迁移代码。
-5. 更新架构、复用索引、测试矩阵、隐私说明和维护手册；冻结 v4.2.8 为洞悉改版的 UI 基线。
+5. 更新架构、复用索引、测试矩阵、隐私说明和维护手册；冻结 #281 实际验收通过的原生经典 UI 产物作为洞悉改版基线，不固定为 `v4.2.8`。
 6. 数据所有权按领域收口，而不是笼统要求所有内容进入 Room：记录与统计由 Room/Kotlin 权威；设置由 Native preferences/SecureStorage 权威；API Key/口令继续进入安全存储；备份文件、BackupEnvelope、Filesystem 与 WebDAV 保持各自协议边界。每个领域只允许一个写入 owner。
 7. 破坏性命令禁止在真实用户数据上做 JS/Kotlin 双执行：
    - 导出仅用固定 fixture、manifest/hash 和 dry-run 结果做等价校验，不触发两次系统分享；

@@ -31,6 +31,7 @@
     "verify:278": "node debug/verify-278-settings.cjs",
     "verify:278:tab-continuity": "node debug/verify-278-tab-continuity.cjs",
     "verify:279": "node debug/verify-279-backup-restore.cjs",
+    "verify:280.1": "node --test test/280.1-natural-week.test.cjs",
   "verify:280": "node debug/verify-280-settings-regression.cjs && node debug/verify-280-global-window-insets.cjs && node debug/verify-280-p0-routes.cjs && node debug/verify-280-ime-input.cjs && node debug/verify-280-record-details-layout.cjs && node debug/verify-280-startup-snapshot.cjs && node debug/verify-280-responsive-p4.cjs && node debug/verify-280-p6-elastic.cjs && node debug/verify-280-vc2-font-admission.cjs && node debug/verify-280-vc3-typography.cjs && node debug/verify-280-rendering.cjs",
     "verify:280:startup-snapshot": "node debug/verify-280-startup-snapshot.cjs",
     "verify:280:responsive": "node debug/verify-280-responsive-p4.cjs",

@@ -574,20 +574,31 @@ class NativeRoot(context: Context) : FrameLayout(context) {
         applyNativeTabVisibility()
     }
 
-    private var onNativeTabSelected: ((String) -> Unit)? = null
+    /**
+     * Each native-originated selection advances the generation. WebView route
+     * callbacks echo it so a delayed callback cannot replace a newer native
+     * selection.
+     */
+    private var nativeTabGeneration = 0L
+    private var onNativeTabSelected: ((String, Long) -> Unit)? = null
 
-    fun setNativeTabSelection(routeKey: String) {
-        val route = bottomTabs.routes.firstOrNull { it.key == routeKey } ?: return
+    fun setNativeTabSelection(routeKey: String, generation: Long): Boolean {
+        val route = bottomTabs.routes.firstOrNull { it.key == routeKey } ?: return false
+        if (generation != nativeTabGeneration) return false
         selectNativeTab(route, notifyWebView = false)
         if (route == GuanjiRoute.HOME) nativeHomeSuppressed = false
         applyNativeContentVisibility()
         nativeTabBackdropRegion.refreshFromSource()
+        return true
     }
 
     private fun selectNativeTab(route: GuanjiRoute, notifyWebView: Boolean = true) {
         selectedTab.value = route
         bottomTabs.select(bottomTabs.routes.indexOf(route))
-        if (notifyWebView) onNativeTabSelected?.invoke(route.key)
+        if (notifyWebView) {
+            nativeTabGeneration += 1L
+            onNativeTabSelected?.invoke(route.key, nativeTabGeneration)
+        }
     }
 
     fun setNativeTabTheme(
@@ -666,7 +677,7 @@ class NativeRoot(context: Context) : FrameLayout(context) {
         return current as? Activity
     }
 
-    fun setNativeTabVisible(visible: Boolean, onSelect: ((String) -> Unit)? = null) {
+    fun setNativeTabVisible(visible: Boolean, onSelect: ((String, Long) -> Unit)? = null) {
         // #278：弹层期间的旧 false 请求只代表“暂时不要交互”，不能改写
         // NativeRoute 的常驻 Tab 所有权。否则记录/日历关闭后会遗留隐藏状态。
         if (visible || !nativeModalVisible.value) {
@@ -908,5 +919,5 @@ fun interface NativeHomeActionListener {
 }
 
 fun interface NativeTabSelectionListener {
-    fun onSelected(routeKey: String)
+    fun onSelected(routeKey: String, generation: Long)
 }

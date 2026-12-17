@@ -14,6 +14,25 @@ import java.time.ZoneId
 object StatsSnapshotNormalizer {
     fun normalize(input: JSONObject?, request: BehaviorSnapshotRequest): JSONObject {
         val output = if (input == null) JSONObject() else JSONObject(input.toString())
+        val inputStatsRuleVersion = output.optString("statsRuleVersion", "")
+        val inputWeekComparisonMode = output.optString("weekComparisonMode", "")
+        val inputWeekComparisonStatus = output.optString("weekComparisonStatus", "unavailable")
+        val inputWeekCount = if (output.has("weekCount")) output.optInt("weekCount", -1) else -1
+        val inputPreviousWeekCount = if (output.has("previousWeekCount")) output.optInt("previousWeekCount", -1) else -1
+        val inputWeekDelta = nullableInt(output.opt("weekDelta"))
+        val inputWeekDeltaCount = nullableInt(output.opt("weekDeltaCount"))
+        val currentComparisonRule = inputStatsRuleVersion == ContractVersions.STATS_RULE_VERSION
+            && inputWeekComparisonMode == ContractVersions.WEEK_COMPARISON_MODE
+        val normalizedWeekComparisonStatus = when {
+            !currentComparisonRule || inputWeekCount < 0 || inputPreviousWeekCount < 0 || inputWeekDeltaCount == null -> "unavailable"
+            inputWeekComparisonStatus == "percentage" && inputPreviousWeekCount > 0 && inputWeekDelta != null
+                && inputWeekDeltaCount == inputWeekCount - inputPreviousWeekCount -> "percentage"
+            inputWeekComparisonStatus == "new" && inputPreviousWeekCount == 0 && inputWeekCount > 0
+                && inputWeekDelta == null && inputWeekDeltaCount == inputWeekCount -> "new"
+            inputWeekComparisonStatus == "unchanged_zero" && inputPreviousWeekCount == 0 && inputWeekCount == 0
+                && inputWeekDelta == null && inputWeekDeltaCount == 0 -> "unchanged_zero"
+            else -> "unavailable"
+        }
         val zone = runCatching { ZoneId.of(request.timezone) }.getOrElse { ZoneId.systemDefault() }
         val today = runCatching { LocalDate.now(zone) }.getOrElse { LocalDate.now() }
         val mondayOffset = (today.dayOfWeek.value + 6) % 7
@@ -23,7 +42,7 @@ object StatsSnapshotNormalizer {
         val generatedAtMs = output.optLong("generatedAtMs", request.requestedAtMs)
 
         output.put("schemaVersion", output.optInt("schemaVersion", request.schemaVersion))
-        output.put("statsRuleVersion", output.optString("statsRuleVersion", ContractVersions.STATS_RULE_VERSION))
+        output.put("statsRuleVersion", inputStatsRuleVersion.ifBlank { "unknown" })
         output.put("generationId", output.optString("generationId", "native-${request.dataRevision}-$generatedAtMs"))
         output.put("revision", request.dataRevision)
         output.put("generatedAtMs", generatedAtMs)
@@ -36,8 +55,11 @@ object StatsSnapshotNormalizer {
         output.put("weekCount", nonNegative(output.optInt("weekCount", 0)))
         output.put("weekCounts", fixedArray(output.optJSONArray("weekCounts") ?: output.optJSONArray("week"), 7))
         output.put("weekDayIndex", output.optInt("weekDayIndex", (today.dayOfWeek.value + 6) % 7).coerceIn(0, 6))
-        putNullableInt(output, "weekDelta", output.opt("weekDelta"))
         output.put("previousWeekCount", nonNegative(output.optInt("previousWeekCount", 0)))
+        output.put("weekComparisonMode", inputWeekComparisonMode.ifBlank { "legacy_or_unknown" })
+        output.put("weekComparisonStatus", normalizedWeekComparisonStatus)
+        putNullableInt(output, "weekDelta", inputWeekDelta.takeIf { normalizedWeekComparisonStatus == "percentage" })
+        putNullableInt(output, "weekDeltaCount", inputWeekDeltaCount.takeIf { normalizedWeekComparisonStatus != "unavailable" })
         output.put("monthCount", nonNegative(output.optInt("monthCount", 0)))
         putNullableInt(output, "monthDelta", output.opt("monthDelta"))
         output.put("previousMonthCount", nonNegative(output.optInt("previousMonthCount", 0)))
@@ -87,12 +109,14 @@ object StatsSnapshotNormalizer {
 
     private fun nonNegative(value: Int): Int = value.coerceAtLeast(0)
 
+    private fun nullableInt(value: Any?): Int? = when (value) {
+        is Number -> value.toInt()
+        is String -> value.toIntOrNull()
+        else -> null
+    }
+
     private fun putNullableInt(target: JSONObject, key: String, value: Any?) {
-        val number = when (value) {
-            is Number -> value.toInt()
-            is String -> value.toIntOrNull()
-            else -> null
-        }
+        val number = nullableInt(value)
         if (number == null) target.put(key, JSONObject.NULL) else target.put(key, number)
     }
 }

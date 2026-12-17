@@ -31,7 +31,13 @@ class GuanjiStatsWidget : AppWidgetProvider() {
         val stale = WidgetStatsHelper.isStaleForToday(stats)
         val today = WidgetStatsHelper.todayCountForDisplay(stats)
         val streak = stats?.streak ?: 0
-        val delta = stats?.weekDelta
+        val deltaText = when (stats?.weekComparisonStatus) {
+            "percentage" -> stats?.weekDelta?.let { context.getString(R.string.stats_delta, if (it < 0) it.toString() else "+$it") }
+                ?: context.getString(R.string.stats_delta_na)
+            "new" -> context.getString(R.string.stats_delta_new)
+            "unchanged_zero" -> context.getString(R.string.stats_delta_unchanged)
+            else -> context.getString(R.string.stats_delta_na)
+        }
 
         views.setTextViewText(R.id.stats_week_num, weekCount.toString())
         views.setTextViewText(
@@ -40,10 +46,6 @@ class GuanjiStatsWidget : AppWidgetProvider() {
             else context.getString(R.string.stats_today, today)
         )
         views.setTextViewText(R.id.stats_streak, context.getString(R.string.stats_streak, streak))
-        views.setTextViewText(
-            R.id.stats_delta,
-            if (delta == null) context.getString(R.string.stats_delta_na)
-            else context.getString(R.string.stats_delta, if (delta < 0) delta.toString() else "+$delta")
-        )
+        views.setTextViewText(R.id.stats_delta, deltaText)
     }
 }

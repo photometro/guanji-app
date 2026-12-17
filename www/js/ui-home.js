@@ -47,20 +47,39 @@ function weekDeltaState(delta) {
   return 'plain';
 }
 
+function weekDeltaPresentation(snapshot) {
+  const unavailable = { state: 'plain', text: '—', animate: false, value: null };
+  if (!snapshot || snapshot.weekComparisonMode !== WEEK_COMPARISON_MODE
+    || !WEEK_COMPARISON_STATUSES.includes(snapshot.weekComparisonStatus)) return unavailable;
+
+  switch (snapshot.weekComparisonStatus) {
+    case 'percentage': {
+      const delta = snapshot.weekDelta;
+      if (delta === null || delta === undefined || !Number.isSafeInteger(Number(delta))) return unavailable;
+      return { state: weekDeltaState(Number(delta)), text: '', animate: true, value: Number(delta) };
+    }
+    case 'new':
+      return { state: 'up', text: '新增', animate: false, value: null };
+    case 'unchanged_zero':
+      return { state: 'plain', text: '持平', animate: false, value: null };
+    default:
+      return unavailable;
+  }
+}
+
 function renderWeekDelta(snapshot) {
   const el = $('weekDelta');
   if (!el) return;
-  const delta = snapshot && snapshot.weekDelta;
-  const state = weekDeltaState(delta);
+  const presentation = weekDeltaPresentation(snapshot);
   el.classList.remove('down', 'up', 'plain');
-  el.classList.add(state);
-  el.dataset.deltaState = state;
-  if (delta === null || delta === undefined || !Number.isFinite(Number(delta))) {
+  el.classList.add(presentation.state);
+  el.dataset.deltaState = presentation.state;
+  if (!presentation.animate) {
     cancelCountUp(el);
-    el.textContent = '—';
+    el.textContent = presentation.text;
     return;
   }
-  countUp(el, Number(delta), 500, formatWeekDelta);
+  countUp(el, presentation.value, 500, formatWeekDelta);
 }
 
 /* ---------- 渲染：首页 ---------- */

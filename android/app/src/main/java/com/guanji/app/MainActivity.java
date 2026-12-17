@@ -826,8 +826,10 @@ public class MainActivity extends BridgeActivity {
                 "secure-mode".equals(type);
         if (delegated) {
             NativeRootHost.suppressNativeHome(this, true);
-            NativeRootHost.setNativeTabEnabled(this, true, routeKey ->
-                    { runWhenReady("window.__guanjiSelectTab ? (window.__guanjiSelectTab(" + JSONObject.quote(routeKey) + "), 'ok') : 'pending'"); return kotlin.Unit.INSTANCE; });
+            NativeRootHost.setNativeTabEnabled(this, true, (routeKey, generation) -> {
+                runWhenReady(nativeTabApplyScript(routeKey, generation));
+                return kotlin.Unit.INSTANCE;
+            });
         }
         settingsGateway.dispatch(new GatewayCommand(UUID.randomUUID().toString(), type, value, 0L), result -> {
             String status = result.getMessage();
@@ -1303,8 +1305,14 @@ public class MainActivity extends BridgeActivity {
 
     /** #275：恢复首页所有权时同时恢复底部 Tab 的原生宿主。 */
     private void bindNativeTabBridge() {
-        NativeRootHost.bindNativeTabSelection(this, routeKey ->
-                runWhenReady("window.__guanjiSelectTab ? (window.__guanjiSelectTab(" + JSONObject.quote(routeKey) + "), 'ok') : 'pending'"));
+        NativeRootHost.bindNativeTabSelection(this, (routeKey, generation) ->
+                runWhenReady(nativeTabApplyScript(routeKey, generation)));
+    }
+
+    /** Native owns the selection; update WebView content without dispatching a second route event. */
+    private String nativeTabApplyScript(String routeKey, long generation) {
+        return "window.__guanjiApplyNativeTab ? window.__guanjiApplyNativeTab(" +
+                JSONObject.quote(routeKey) + "," + generation + ") : 'pending'";
     }
 
     /** #274：WebView 只回传路由/主题事实，原生 Tab 不读取或重算业务数据。 */
@@ -1316,11 +1324,13 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        public void onRouteChanged(String routeKey) {
+        public void onRouteChanged(String routeKey, long generation) {
             final MainActivity target = activity.get();
             if (target == null || routeKey == null) return;
             target.runOnUiThread(() -> {
-                NativeRootHost.setNativeTabSelection(target, routeKey);
+                // Ignore a delayed WebView event created before the most recent
+                // Native selection. Its generation no longer matches the owner.
+                if (!NativeRootHost.setNativeTabSelection(target, routeKey, generation)) return;
                 if ("home".equals(routeKey)) {
                     target.refreshNativeHomeSnapshot();
                     target.bindNativeTabBridge();

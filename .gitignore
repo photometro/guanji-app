@@ -35,6 +35,7 @@ debug/
 # 明确列出的协议/迁移校验脚本和黄金样本是可复用测试资产，其他 debug 产物仍不入库。
 !debug/
 debug/*
+!debug/verify-280-p6-elastic.cjs
 !debug/verify-221-contracts.cjs
 !debug/verify-272-native-restart.cjs
 !debug/verify-native-ui-v2.cjs

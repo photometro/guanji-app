@@ -70,6 +70,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.guanji.app.core.data.ContractVersions
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -105,6 +107,9 @@ data class NativeHomeData(
     val todayCount: Int = 0,
     val weekCount: Int = 0,
     val weekDelta: Int? = null,
+    val weekDeltaCount: Int? = null,
+    val previousWeekCount: Int? = null,
+    val weekComparisonStatus: String = "unavailable",
     val streak: Int = 0,
     val monthCount: Int = 0,
     val monthDelta: Int? = null,
@@ -156,10 +161,36 @@ data class NativeHomeData(
                 val days = mutableMapOf<String, Int>()
                 val dayJson = json.optJSONObject("dayCounts")
                 if (dayJson != null) dayJson.keys().forEach { key -> days[key] = dayJson.optInt(key, 0) }
+                val weekCount = json.optInt("weekCount", -1)
+                val previousWeekCount = if (json.has("previousWeekCount") && !json.isNull("previousWeekCount")) {
+                    json.optInt("previousWeekCount", -1)
+                } else -1
+                val weekDeltaCount = if (json.has("weekDeltaCount") && !json.isNull("weekDeltaCount")) {
+                    json.optInt("weekDeltaCount", Int.MIN_VALUE).takeUnless { it == Int.MIN_VALUE }
+                } else null
+                val rawWeekDelta = if (json.has("weekDelta") && !json.isNull("weekDelta")) {
+                    json.optInt("weekDelta", Int.MIN_VALUE).takeUnless { it == Int.MIN_VALUE }
+                } else null
+                val rawComparisonStatus = json.optString("weekComparisonStatus", "unavailable")
+                val hasCurrentComparisonRule = json.optString("statsRuleVersion") == ContractVersions.STATS_RULE_VERSION
+                    && json.optString("weekComparisonMode") == ContractVersions.WEEK_COMPARISON_MODE
+                val comparisonStatus = when {
+                    !hasCurrentComparisonRule || weekCount < 0 || previousWeekCount < 0 || weekDeltaCount == null -> "unavailable"
+                    rawComparisonStatus == "percentage" && previousWeekCount > 0 && rawWeekDelta != null
+                        && weekDeltaCount == weekCount - previousWeekCount -> "percentage"
+                    rawComparisonStatus == "new" && previousWeekCount == 0 && weekCount > 0
+                        && rawWeekDelta == null && weekDeltaCount == weekCount -> "new"
+                    rawComparisonStatus == "unchanged_zero" && previousWeekCount == 0 && weekCount == 0
+                        && rawWeekDelta == null && weekDeltaCount == 0 -> "unchanged_zero"
+                    else -> "unavailable"
+                }
                 NativeHomeData(
                     todayCount = json.optInt("todayCount", 0),
-                    weekCount = json.optInt("weekCount", 0),
-                    weekDelta = if (json.has("weekDelta") && !json.isNull("weekDelta")) json.optInt("weekDelta") else null,
+                    weekCount = weekCount.coerceAtLeast(0),
+                    weekDelta = rawWeekDelta.takeIf { comparisonStatus == "percentage" },
+                    weekDeltaCount = weekDeltaCount.takeIf { comparisonStatus != "unavailable" },
+                    previousWeekCount = previousWeekCount.takeIf { it >= 0 },
+                    weekComparisonStatus = comparisonStatus,
                     streak = json.optInt("streak", 0),
                     monthCount = json.optInt("monthCount", 0),
                     monthDelta = if (json.has("monthDelta") && !json.isNull("monthDelta")) json.optInt("monthDelta") else null,
@@ -324,7 +355,14 @@ private fun NativeStats(data: NativeHomeData, colors: NativeColors) {
     Row(modifier = Modifier.fillMaxWidth().padding(top = 0.dp, bottom = 24.dp), verticalAlignment = Alignment.CenterVertically) {
         NativeStat(data.weekCount.toString(), "本周", colors, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(1.dp).height(64.dp).background(colors.line))
-        NativeStat(data.weekDelta?.let { if (it > 0) "+$it%" else "$it%" } ?: "—", "较上周", colors, data.weekDelta?.let { if (it < 0) colors.green else colors.ink }, modifier = Modifier.weight(1f))
+        val weekDeltaValue = when (data.weekComparisonStatus) {
+            "percentage" -> data.weekDelta?.let { if (it > 0) "+$it%" else "$it%" } ?: stringResource(R.string.stats_delta_unavailable_value)
+            "new" -> stringResource(R.string.stats_delta_new_value)
+            "unchanged_zero" -> stringResource(R.string.stats_delta_unchanged_value)
+            else -> stringResource(R.string.stats_delta_unavailable_value)
+        }
+        val weekDeltaColor = if (data.weekComparisonStatus == "percentage" && data.weekDelta != null && data.weekDelta < 0) colors.green else colors.ink
+        NativeStat(weekDeltaValue, "较上周", colors, weekDeltaColor, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(1.dp).height(64.dp).background(colors.line))
         NativeStat(data.streak.toString(), "连续记录", colors, modifier = Modifier.weight(1f))
     }
@@ -341,7 +379,7 @@ private fun NativeStats(data: NativeHomeData, colors: NativeColors) {
 
 @Composable
 private fun NativeCard(colors: NativeColors, content: @Composable () -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp).shadow(2.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(colors.card).padding(20.dp)) { content() }
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp).nativeCardShadow(16.dp).clip(RoundedCornerShape(16.dp)).background(colors.card).padding(20.dp)) { content() }
 }
 
 @Composable

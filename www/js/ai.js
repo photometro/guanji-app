@@ -1025,7 +1025,7 @@ function reportFingerprint() {
 }
 
 function insightCurrentRuleVersion() {
-  try { return String(typeof STATS_RULE_VERSION !== 'undefined' ? STATS_RULE_VERSION : '3.60'); } catch { return '3.60'; }
+  try { return String(typeof STATS_RULE_VERSION !== 'undefined' ? STATS_RULE_VERSION : '3.60.1-natural-week-full-v1'); } catch { return '3.60.1-natural-week-full-v1'; }
 }
 
 function insightCacheContext(statsSnapshot = null) {

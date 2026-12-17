@@ -361,7 +361,7 @@ fun NativeRecordSurface(
                                 // progress，避免原生关闭时只移动而不淡出的突兀感。
                                 alpha = motionProgress.coerceIn(0f, 1f)
                             }
-                            .shadow(18.dp, RoundedCornerShape(22.dp))
+                            .nativeRecordDetailsSheetShadow(22.dp)
                             .clip(RoundedCornerShape(22.dp))
                             .background(colors.card)
                             .semantics {

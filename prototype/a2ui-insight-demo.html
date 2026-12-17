@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f2f7">
+  <title>观己洞悉 · 原版界面预览</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #e9ecf3; }
+    body { position: relative; }
+    #deviceFrame {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 390px;
+      height: 844px;
+      overflow: hidden;
+      border: 1px solid rgba(28, 42, 74, 0.14);
+      border-radius: 44px;
+      background: #f2f2f7;
+      box-shadow: 0 30px 70px rgba(28, 42, 74, 0.22), 0 6px 18px rgba(28, 42, 74, 0.08);
+      transform: translate(-50%, -50%) scale(var(--device-scale, 1));
+      transform-origin: center;
+    }
+    #guanjiApp { display: block; width: 390px; height: 844px; border: 0; }
+  </style>
+</head>
+<body>
+  <!-- 固定 390×844 的真实手机画布；外层只等比缩放，不改变 App 的 CSS 视口。 -->
+  <div id="deviceFrame">
+  <iframe id="guanjiApp" title="观己洞悉页原版预览" src="/www/index.html"></iframe>
+  </div>
+  <script>
+    (function () {
+      var frame = document.getElementById('deviceFrame');
+      function fitDevice() {
+        var scale = Math.min(1, (window.innerWidth - 32) / 390, (window.innerHeight - 32) / 844);
+        frame.style.setProperty('--device-scale', String(Math.max(0.2, scale)));
+      }
+      fitDevice();
+      window.addEventListener('resize', fitDevice, { passive: true });
+    })();
+  </script>
+  <script src="/prototype/a2ui-insight-demo-loader.js"></script>
+</body>
+</html>

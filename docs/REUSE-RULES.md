@@ -920,6 +920,18 @@ v3.44 的 #183 首次实现曾新增横向二级页、第二层遮罩和 `z-inde
 **调用入口**：`NativeTypography.kt`、`npm run verify:280:vc2.2:candidates`、`debug/verify-280-vc2.2-font-candidate.cjs`。
 **验证方式**：`npm run verify:280:variable-font` 检查固定来源/哈希/轴范围/单一资源/`minSdk=26`/许可；构建、API26、三设备和旧版覆盖安装另行提供运行证据。证据写入 `debug/visual-migration/#280-vc3-r2/`。
 **适用边界**：#280 VC2/VC3 及后续经典 Native 页面字体迁移。
+
+## 8.18 自然周“较上周”快照与缓存版本规则（#280.1）
+
+- **唯一计算权威**：`www/js/stats.js::buildStatsSnapshot()` 产出本周周一至当前日的累计数、上一完整周一至周日的总数及 `weekDelta`。其他页面、Native 首页、小组件和 AI/洞悉消费者只读取快照，不独立重算。
+- **区间与字段**：周一为自然周起点；相邻周边界按左闭右开定义。快照保留 `weekDelta` 百分比兼容字段，并携带 `weekDeltaCount`、`weekComparisonMode`、`weekComparisonStatus`、`previousWeekCount`；模式标识固定为 `current_week_to_date_vs_previous_full_week`。
+- **零基数**：上一完整周为零且本周大于零时显示“新增”；两周均为零时显示“持平”；统计时区/窗口无效或状态字段缺失时显示中性“—”。零基数不得伪造百分比。
+- **一致性与校验**：WebView、Native 首页、桌面小组件和周统计摘要遵循相同 `statsRuleVersion` 与 `dataRevision`。Native 仅校验快照版本/字段形状，不成为第二统计权威。
+- **缓存失效**：统计规则版本必须进入快照签名/revision；AI 缓存按 `statsRuleVersion` 失效；行为快照桥按 `dataRevision + statsRuleVersion` 去重；旧小组件/Native 首页快照不能继续显示旧百分比，等待新快照时降级为中性占位。
+- **范围保护**：此规则只调整“较上周”比较口径，不改变记录、备份格式、其他自然周期/滚动窗口、首页布局或产品版本；不提前删除 JS 核心。
+- **验证入口**：`npm run verify:280.1`；APK 构建和魅族真机复核另按 #280.1 Run 报告记录。
+
+**适用边界**：#280.1 及之后所有复用首页“较上周”统计的 Native、WebView 兼容、小组件和 AI/洞悉摘要。
 **不适用边界**：玻璃 WebView、需要品牌字体的独立产品、未经许可证审核的字体嵌入。
 
 ## 8.17 Typography 语义角色分批映射规则（#280 VC3）
@@ -935,6 +947,10 @@ v3.44 的 #183 首次实现曾新增横向二级页、第二层遮罩和 `z-inde
 **验证方式**：轴契约、角色映射、许可、fontScale、布局回归和当前构建版本全部通过；最终报告必须包含魅族 18S、魅族 21、OnePlus PLZ110 和 API26 环境，最多两台设备在线时允许分批采集。
 **适用边界**：#280 VC3 及后续经典 Native 页面字体映射。
 **不适用边界**：玻璃 WebView、v4.3 洞悉信息架构改版、未经 CSS 事实冻结的页面重设计。
+
+## 8.19 真机测试 ADB 单端口连接
+
+按 [ADB 排障手册](ADB-TROUBLESHOOTING.md) 处理。Windows 主机只用默认 5037，入口为 `& .\tools\adb-existing-server.ps1`。多机逐台指定 Serial 读取型号。沙箱无法访问时先核对主机，再查现有服务及 USB 归属。禁止通过额外启动备用端口寻找手机。2026-12-17 已验证同一 5037 服务同时读取魅族 18s 和一加 PLZ110。旧 5038 约定废止。
 
 ## 9. 快速检索词
 

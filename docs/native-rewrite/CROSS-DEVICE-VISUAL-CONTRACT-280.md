@@ -52,6 +52,8 @@ WebView 当前阴影 token：
 --shadow-4: 0 12px 40px rgba(0, 0, 0, 0.16);
 ```
 
+
+**VC4 Native 阴影基准（用户决议，2026-12-17）**：跨设备 Native 阴影以魅族 21 上 VC3 后的 Compose Native 实际渲染为目标。WebView CSS `shadow-1` 至 `shadow-4` 保留为历史层级/参数输入，不作为 Native 阴影验收图像；不得为追逐 WebView 像素值改写魅族 21 基准。每个设备比较必须绑定同一 APK、fixture、组件状态、主题和 fontScale。首轮双魅族证据见 `VC4-MEIZU-SHADOW-BASELINE-2026-12-17.md`。
 Native 阴影只参与绘制，不参与测量。不得通过加大 `padding`、Sheet 高度或 Footer reserve 来“补偿”阴影。
 
 固定关系：

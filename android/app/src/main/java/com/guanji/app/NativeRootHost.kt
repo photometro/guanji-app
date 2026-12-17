@@ -310,7 +310,7 @@ object NativeRootHost {
     }
 
     @JvmStatic
-    fun setNativeTabEnabled(activity: Activity, enabled: Boolean, onSelect: ((String) -> Unit)? = null) {
+    fun setNativeTabEnabled(activity: Activity, enabled: Boolean, onSelect: ((String, Long) -> Unit)? = null) {
         val content = activity.findViewById<ViewGroup>(android.R.id.content)
         val root = content?.getChildAt(0) as? NativeRoot ?: return
         root.setNativeTabVisible(enabled, onSelect)
@@ -332,13 +332,13 @@ object NativeRootHost {
     fun bindNativeTabSelection(activity: Activity, listener: NativeTabSelectionListener?) {
         val content = activity.findViewById<ViewGroup>(android.R.id.content)
         val root = content?.getChildAt(0) as? NativeRoot ?: return
-        root.setNativeTabVisible(true) { key -> listener?.onSelected(key) }
+        root.setNativeTabVisible(true) { key, generation -> listener?.onSelected(key, generation) }
     }
 
     @JvmStatic
-    fun setNativeTabSelection(activity: Activity, routeKey: String) {
+    fun setNativeTabSelection(activity: Activity, routeKey: String, generation: Long): Boolean {
         val content = activity.findViewById<ViewGroup>(android.R.id.content)
-        (content?.getChildAt(0) as? NativeRoot)?.setNativeTabSelection(routeKey)
+        return (content?.getChildAt(0) as? NativeRoot)?.setNativeTabSelection(routeKey, generation) ?: false
     }
 
     @JvmStatic

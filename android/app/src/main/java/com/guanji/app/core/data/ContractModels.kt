@@ -11,7 +11,8 @@ import org.json.JSONObject
 object ContractVersions {
     const val SCHEMA_VERSION = 1
     const val MODEL_VERSION = "4.1.3-room-authority"
-    const val STATS_RULE_VERSION = "3.60"
+    const val STATS_RULE_VERSION = "3.60.1-natural-week-full-v1"
+    const val WEEK_COMPARISON_MODE = "current_week_to_date_vs_previous_full_week"
 }
 
 data class BehaviorSnapshotRequest(

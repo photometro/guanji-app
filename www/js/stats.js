@@ -232,6 +232,38 @@ function mondayOfWeek(todayKey) {
   return shiftDateKey(todayKey, -(day === 0 ? 6 : day - 1));
 }
 
+function isValidStatsTimeZone(zoneId) {
+  if (!zoneId || zoneId === 'local') return true;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zoneId });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function weeklyComparisonFromCounts(currentWeekCount, previousWeekCount, available = true) {
+  const current = Number(currentWeekCount);
+  const previous = Number(previousWeekCount);
+  if (!available || !Number.isSafeInteger(current) || current < 0
+    || !Number.isSafeInteger(previous) || previous < 0) {
+    return { weekDelta: null, weekDeltaCount: null, weekComparisonStatus: 'unavailable' };
+  }
+  const weekDeltaCount = current - previous;
+  if (previous === 0) {
+    return {
+      weekDelta: null,
+      weekDeltaCount,
+      weekComparisonStatus: current > 0 ? 'new' : 'unchanged_zero',
+    };
+  }
+  return {
+    weekDelta: Math.round(weekDeltaCount / previous * 100),
+    weekDeltaCount,
+    weekComparisonStatus: 'percentage',
+  };
+}
+
 function snapshotSignature(nowMs, zoneId, todayKey, context = null) {
   const sourceRecords = context ? context.source : statsSourceRecords(nowMs, zoneId);
   const items = sourceRecords
@@ -242,7 +274,9 @@ function snapshotSignature(nowMs, zoneId, todayKey, context = null) {
     .sort()
     .join('|');
   let hash = 2166136261;
-  const signatureSource = `${zoneId}|${todayKey}|${items}`;
+  /* 统计规则改变时即使原始记录不变，也生成新的快照 revision，
+     让 Native 首页、小组件与行为快照总线淘汰旧口径缓存。 */
+  const signatureSource = `${STATS_RULE_VERSION}|${zoneId}|${todayKey}|${items}`;
   for (let i = 0; i < signatureSource.length; i += 1) {
     hash ^= signatureSource.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
@@ -279,8 +313,21 @@ function buildStatsSnapshot({ nowMs = Date.now(), zoneId = preferredStatsTimeZon
   const weekCount = weekCounts.reduce((sum, value) => sum + value, 0);
 
   const previousWeekStartKey = shiftDateKey(weekStartKey, -7);
-  const previousWeekEndKey = shiftDateKey(previousWeekStartKey, weekDayIndex);
-  const previousWeekCount = countDateRange(previousWeekStartKey, previousWeekEndKey, safeNow, safeZone, ctx);
+  /* countDateRange принимает включительную конечную dateKey. Переводим
+     [上周一, 本周一) 为 [上周一, 上周日]，不改变其他区间调用语义。 */
+  const previousWeekEndExclusiveKey = weekStartKey;
+  const previousWeekLastKey = shiftDateKey(previousWeekEndExclusiveKey, -1);
+  const previousWeekCount = countDateRange(previousWeekStartKey, previousWeekLastKey, safeNow, safeZone, ctx);
+  const weekComparison = weeklyComparisonFromCounts(
+    weekCount,
+    previousWeekCount,
+    isValidStatsTimeZone(safeZone)
+      && isValidDateKey(todayKey)
+      && isValidDateKey(weekStartKey)
+      && isValidDateKey(previousWeekStartKey)
+      && isValidDateKey(previousWeekEndExclusiveKey)
+      && isValidDateKey(previousWeekLastKey)
+  );
 
   const monthDayIndex = Math.max(0, (dateKeyParts(todayKey) || {}).day - 1);
   const monthCount = countDateRange(monthStartKey, todayKey, safeNow, safeZone, ctx);
@@ -308,12 +355,17 @@ function buildStatsSnapshot({ nowMs = Date.now(), zoneId = preferredStatsTimeZon
     todayKey,
     weekStartKey,
     weekEndKey,
+    previousWeekStartKey,
+    previousWeekEndExclusiveKey,
     monthStartKey,
     todayCount: countDateKey(todayKey, safeNow, safeZone, ctx),
     weekCount,
     weekCounts,
     weekDayIndex,
-    weekDelta: previousWeekCount > 0 ? Math.round((weekCount - previousWeekCount) / previousWeekCount * 100) : null,
+    weekDelta: weekComparison.weekDelta,
+    weekDeltaCount: weekComparison.weekDeltaCount,
+    weekComparisonMode: WEEK_COMPARISON_MODE,
+    weekComparisonStatus: weekComparison.weekComparisonStatus,
     previousWeekCount,
     monthCount,
     monthDelta: previousMonthCount > 0 ? Math.round((monthCount - previousMonthCount) / previousMonthCount * 100) : null,

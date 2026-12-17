@@ -17,6 +17,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import com.guanji.app.core.data.ContractVersions
 
 /**
  * 小组件统计同步：#32-#36 共用
@@ -36,7 +37,10 @@ class WidgetStatsPlugin : Plugin() {
         }
         val prefs = context.getSharedPreferences(WidgetStatsHelper.PREFS, Context.MODE_PRIVATE)
         val current = WidgetStatsHelper.loadStats(context)
-        if (current != null && incoming.revision > 0L && current.revision > incoming.revision) {
+        val incomingUsesCurrentRule = incoming.statsRuleVersion == ContractVersions.STATS_RULE_VERSION
+        val storedRuleNeedsRefresh = current != null && current.statsRuleVersion != ContractVersions.STATS_RULE_VERSION
+        if (current != null && incoming.revision > 0L && current.revision > incoming.revision
+            && !(incomingUsesCurrentRule && storedRuleNeedsRefresh)) {
             call.resolve(JSObject().put("ok", true).put("accepted", false).put("reason", "stale"))
             return
         }
@@ -97,6 +101,10 @@ data class WidgetStats(
     val weekCount: Int,
     val streak: Int,
     val weekDelta: Int?,
+    val weekDeltaCount: Int?,
+    val previousWeekCount: Int?,
+    val weekComparisonMode: String,
+    val weekComparisonStatus: String,
     val week: IntArray,
     val weekDayIndex: Int,
     val monthCount: Int,
@@ -118,6 +126,10 @@ data class WidgetStats(
         put("weekCount", weekCount)
         put("streak", streak)
         if (weekDelta == null) put("weekDelta", JSONObject.NULL) else put("weekDelta", weekDelta)
+        if (weekDeltaCount == null) put("weekDeltaCount", JSONObject.NULL) else put("weekDeltaCount", weekDeltaCount)
+        if (previousWeekCount == null) put("previousWeekCount", JSONObject.NULL) else put("previousWeekCount", previousWeekCount)
+        put("weekComparisonMode", weekComparisonMode)
+        put("weekComparisonStatus", weekComparisonStatus)
         put("week", JSONArray(week.toList()))
         put("weekDayIndex", weekDayIndex)
         put("monthCount", monthCount)
@@ -146,7 +158,27 @@ data class WidgetStats(
             val weekCount = safeCount(obj.optInt("weekCount", -1)) ?: return null
             val streak = safeCount(obj.optInt("streak", -1)) ?: return null
             val month = safeCount(obj.optInt("monthCount", -1)) ?: return null
-            val delta = nullableInt(obj, "weekDelta")
+            val rawDelta = nullableInt(obj, "weekDelta")
+            val rawDeltaCount = nullableInt(obj, "weekDeltaCount")
+            val rawPreviousWeekCount = if (obj.has("previousWeekCount") && !obj.isNull("previousWeekCount")) {
+                safeCount(obj.optInt("previousWeekCount", -1))
+            } else null
+            val ruleVersion = obj.optString("statsRuleVersion", "")
+            val comparisonMode = obj.optString("weekComparisonMode", "")
+            val rawComparisonStatus = obj.optString("weekComparisonStatus", "unavailable")
+            val comparisonRuleMatches = ruleVersion == ContractVersions.STATS_RULE_VERSION
+                && comparisonMode == ContractVersions.WEEK_COMPARISON_MODE
+            val comparisonStatus = when {
+                !comparisonRuleMatches || rawPreviousWeekCount == null || rawDeltaCount == null -> "unavailable"
+                rawComparisonStatus == "percentage" && rawPreviousWeekCount > 0 && rawDelta != null
+                    && rawDeltaCount == weekCount - rawPreviousWeekCount -> "percentage"
+                rawComparisonStatus == "new" && rawPreviousWeekCount == 0 && weekCount > 0
+                    && rawDelta == null && rawDeltaCount == weekCount -> "new"
+                rawComparisonStatus == "unchanged_zero" && rawPreviousWeekCount == 0 && weekCount == 0
+                    && rawDelta == null && rawDeltaCount == 0 -> "unchanged_zero"
+                else -> "unavailable"
+            }
+            val delta = rawDelta.takeIf { comparisonStatus == "percentage" }
             val monthDelta = nullableInt(obj, "monthDelta")
             /*
              * 变化率是传输数据，不是 UI 文案。自然月基数较小时，合法值可能远超
@@ -167,6 +199,10 @@ data class WidgetStats(
                 weekCount = weekCount,
                 streak = streak,
                 weekDelta = delta,
+                weekDeltaCount = rawDeltaCount.takeIf { comparisonStatus != "unavailable" },
+                previousWeekCount = rawPreviousWeekCount.takeIf { comparisonStatus != "unavailable" },
+                weekComparisonMode = comparisonMode,
+                weekComparisonStatus = comparisonStatus,
                 week = week,
                 weekDayIndex = obj.optInt("weekDayIndex", 6).coerceIn(0, 6),
                 monthCount = month,
@@ -196,7 +232,11 @@ data class WidgetStats(
                     todayCount = parts[0].toInt().coerceAtLeast(0),
                     weekCount = parts[1].toInt().coerceAtLeast(0),
                     streak = parts[2].toInt().coerceAtLeast(0),
-                    weekDelta = parts[3].ifBlank { null }?.toInt(),
+                    weekDelta = null,
+                    weekDeltaCount = null,
+                    previousWeekCount = null,
+                    weekComparisonMode = "legacy_or_unknown",
+                    weekComparisonStatus = "unavailable",
                     week = weekValues.toIntArray(),
                     weekDayIndex = 6,
                     monthCount = parts[5].toInt().coerceAtLeast(0),

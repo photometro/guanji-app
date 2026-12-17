@@ -19,6 +19,11 @@
     <string name="stats_streak">连续 %1$d 天</string>
     <string name="stats_delta">较上周 %1$s</string>
     <string name="stats_delta_na">较上周 —</string>
+    <string name="stats_delta_new">较上周 新增</string>
+    <string name="stats_delta_unchanged">较上周 持平</string>
+    <string name="stats_delta_new_value">新增</string>
+    <string name="stats_delta_unchanged_value">持平</string>
+    <string name="stats_delta_unavailable_value">—</string>
     <string name="stats_desc">查看本周记录概览</string>
 
     <!-- 本周节奏 -->

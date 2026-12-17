@@ -22,9 +22,14 @@ android {
     }
     buildFeatures {
         compose true
+        buildConfig true
     }
     buildTypes {
+        debug {
+            buildConfigField "boolean", "VC4_SHADOW_CANDIDATE", "false"
+        }
         release {
+            buildConfigField "boolean", "VC4_SHADOW_CANDIDATE", "false"
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             // 正式签名只从环境变量读取，禁止把密钥提交进仓库。
@@ -44,6 +49,24 @@ android {
                 signingConfig.keyAlias = releaseKeyAlias
                 signingConfig.keyPassword = releaseKeyPassword
             }
+        }
+        // VC4-only isolated visual probe. The suffix gives it a clean app sandbox so
+        // shadow experiments never read, replace, or migrate production user data.
+        vc4Probe {
+            initWith debug
+            applicationIdSuffix ".vc4probe"
+            versionNameSuffix "-vc4-probe"
+            matchingFallbacks = ['debug']
+            debuggable true
+            buildConfigField "boolean", "VC4_SHADOW_CANDIDATE", "true"
+        }
+        vc4Control {
+            initWith debug
+            applicationIdSuffix ".vc4control"
+            versionNameSuffix "-vc4-control"
+            matchingFallbacks = ['debug']
+            debuggable true
+            buildConfigField "boolean", "VC4_SHADOW_CANDIDATE", "false"
         }
     }
 }
